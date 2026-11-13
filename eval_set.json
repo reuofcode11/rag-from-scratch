@@ -1,0 +1,16 @@
+[
+  {"question": "What does RAG stand for?", "expected_source": "rag_intro.txt", "expected_text": "RAG stands for Retrieval-Augmented Generation", "keywords": ["retrieval"]},
+  {"question": "Why should documents be split into chunks?", "expected_source": "rag_intro.txt", "expected_text": "too long and too unfocused", "keywords": ["chunks"]},
+  {"question": "Why do systems use overlapping chunks?", "expected_source": "rag_intro.txt", "expected_text": "sentence at a boundary is not lost", "keywords": ["overlapping"]},
+  {"question": "What is MRR?", "expected_source": "evaluation.txt", "expected_text": "MRR stands for mean reciprocal rank", "keywords": ["reciprocal rank"]},
+  {"question": "How can I reduce hallucinations?", "expected_source": "evaluation.txt", "expected_text": "reduce hallucinations", "keywords": ["hallucination"]},
+  {"question": "What is a context window?", "expected_source": "transformers.txt", "expected_text": "maximum number of tokens", "keywords": ["context window"]},
+  {"question": "What is the attention mechanism?", "expected_source": "transformers.txt", "expected_text": "which other tokens are most relevant", "keywords": ["attention"]},
+  {"question": "What is few-shot prompting?", "expected_source": "prompt_engineering.txt", "expected_text": "small number of examples", "keywords": ["examples"]},
+  {"question": "When should I use fine-tuning instead of RAG?", "expected_source": "fine_tuning_vs_rag.md", "expected_text": "use RAG for knowledge and fine-tuning for behavior", "keywords": ["fine-tun"]},
+  {"question": "ما هو التوليد المعزز بالاسترجاع؟", "expected_source": "arabic_rag.txt", "expected_text": "تقنية تمنح النموذج اللغوي", "keywords": ["الاسترجاع"]},
+  {"question": "كيف نقلل الهلوسة عند النماذج؟", "expected_source": "arabic_rag.txt", "expected_text": "يمكن تقليل الهلوسة", "keywords": ["الهلوسة"]},
+  {"question": "لماذا تُقسَّم المستندات إلى مقاطع؟", "expected_source": "arabic_rag.txt", "expected_text": "تُقسَّم المستندات إلى مقاطع صغيرة", "keywords": ["مقاطع"]},
+  {"question": "ما هي سلسلة التفكير؟", "expected_source": "arabic_prompts.txt", "expected_text": "سلسلة التفكير", "keywords": ["سلسلة التفكير"]},
+  {"question": "كيف أختبر الأوامر الموجهة؟", "expected_source": "arabic_prompts.txt", "expected_text": "يجب اختبار الأوامر", "keywords": ["اختبار"]}
+]

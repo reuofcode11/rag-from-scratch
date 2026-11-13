@@ -1,0 +1,165 @@
+# Ask Your Files: a RAG system built from scratch
+
+Ask questions about your own documents and get answers **with sources**.
+
+The core system uses only Python's standard library, with no required third-party dependencies. Two things are optional: `pypdf` for reading PDF files, and an LLM API key for generated answers.
+
+The retrieval part (BM25 search) is written from scratch to show how RAG works under the hood, instead of hiding it behind a framework.
+
+## How it works
+
+```
+documents ──► chunks ──► BM25 index ──► top-k chunks ──► LLM prompt ──► answer + sources
+ (load)      (split)      (index)        (retrieve)       (generate)
+```
+
+1. **Load**: reads `.txt` and `.md` files, and `.pdf` if `pypdf` is installed (`pip install pypdf`). Unreadable, corrupt, encrypted or scanned PDFs are skipped with a warning instead of crashing.
+2. **Chunk**: splits each document (each PDF page separately) into overlapping chunks of words, so citations can include the **page number**.
+3. **Index**: builds a BM25 keyword index (idf and length normalization implemented in `BM25Index`).
+4. **Retrieve**: returns the chunks that best match the question.
+5. **Generate**: asks an LLM to answer using only those chunks and to cite them like `[1]`. If the answer is not in the context, the model is told to say it doesn't know.
+6. **Evaluate**: measures retrieval quality on a set of test questions.
+
+If no API key is set, the tool falls back to an **extractive answer** (the most relevant sentences from the retrieved chunks), so it always works offline.
+
+> **Status of the LLM integration:** the Anthropic Messages API call was tested end to end with a valid key and works (`llm mode`). Error handling was also tested: an invalid key reports `HTTP 401` and falls back to the extractive answer. The sample outputs and evaluation results below come from extractive mode, because retrieval quality is measured separately from answer generation.
+
+## Usage
+
+```bash
+# Ask one question (uses the files in ./docs)
+python rag.py ask "What does RAG stand for?"
+
+# Interactive mode
+python rag.py chat
+
+# Use your own folder of documents
+python rag.py --docs my_notes ask "your question"
+
+# Evaluate the retriever
+python rag.py eval
+python rag.py eval --eval-file eval_hard.json
+```
+
+### Example output (real run, extractive mode)
+
+```
+$ python rag.py ask "What does RAG stand for?"
+
+Answer (extractive mode):
+Retrieval-Augmented Generation (RAG) is a technique that gives a language model access to external knowledge at answer time. RAG stands for Retrieval-Augmented Generation.
+
+Sources:
+  [1] rag_intro.txt (chunk 0, score 2.04)
+  [2] fine_tuning_vs_rag.md (chunk 0, score 1.76)
+  [3] fine_tuning_vs_rag.md (chunk 1, score 1.57)
+```
+
+With a PDF, citations include the page:
+
+```
+$ python rag.py ask "What does HNSW stand for?"
+
+Answer (extractive mode):
+Approximate methods such as HNSW graphs trade a small loss in accuracy for a large gain in speed. HNSW stands for Hierarchical Navigable Small World.
+
+Sources:
+  [1] vector_databases.pdf, page 2 (chunk 1, score 4.11)
+```
+
+### Using an LLM for better answers
+
+```bash
+export ANTHROPIC_API_KEY="your-key"        # Windows PowerShell: $env:ANTHROPIC_API_KEY="your-key"
+export RAG_MODEL="claude-sonnet-5-5"       # optional, this is the default
+python rag.py ask "When should I use fine-tuning instead of RAG?"
+```
+
+The output header shows `llm mode` or `extractive mode` so you always know which one ran.
+If the call fails you get a clear message (for example `HTTP 404: the model name is not valid`) and the tool falls back to the extractive answer.
+To use another provider, change only `call_llm()` in `rag.py`.
+
+## Arabic support
+
+Tokenization removes diacritics, unifies alef/yaa forms and strips common prefixes (`ال`, `بال`, `وال`, `لل`...), so `الاسترجاع` and `بالاسترجاع` both match `استرجاع`. The repository includes Arabic sample documents and Arabic questions in the evaluation sets. This is light normalization, not a full Arabic stemmer.
+
+## Evaluation
+
+RAG systems should be measured, not trusted by feel. `python rag.py eval` runs the questions in an evaluation file and reports:
+
+| Metric | Meaning |
+|---|---|
+| File hit rate @k, MRR | Is the expected **file** in the top k, and how high is it ranked |
+| Chunk hit rate @k, MRR | Stricter: does a retrieved **chunk** of that file contain `expected_text`? The right file with the wrong chunk counts as a miss |
+| Keyword recall | Whether the retrieved text contains the facts needed for the answer |
+
+Each item looks like:
+
+```json
+{"question": "...", "expected_source": "file.txt", "expected_text": "a phrase from the right chunk", "keywords": ["..."]}
+```
+
+### Results
+
+| Set | Questions | File hit rate @3 | File MRR | Chunk hit rate @3 |
+|---|---|---|---|---|
+| `eval_set.json` (questions reuse the document's words) | 14 | 100% | 1.00 | 100% |
+| `eval_hard.json` (paraphrased questions) | 6 | 83% | 0.64 | 83% |
+
+The easy set only proves the pipeline works. The hard set shows the real limits of keyword search:
+
+- **"Why does a model make things up?"** fails completely. The document says *hallucination*, and the question shares no word with it. BM25 matches words, not meaning.
+- **"Which technique should I pick to teach my model a writing style?"** finds the right file, but only at rank 3.
+- Paraphrases that still share some words ("How do I stop a model inventing facts?") work, but rank lower.
+
+## Tests
+
+```bash
+python -m unittest test_rag -v
+```
+
+The test suite currently includes 27 passing tests covering retrieval, document loading, PDF page numbers (skipped automatically if `pypdf` is missing), Arabic text normalization, error handling, the LLM call (with a mocked API response), and evaluation metrics.
+
+## Technologies
+
+- Python (standard library)
+- BM25 information retrieval (implemented from scratch)
+- Retrieval-Augmented Generation (RAG)
+- Anthropic Messages API (tested with a live key)
+- `pypdf` (optional, for PDF files)
+- Unit testing with `unittest`
+- Arabic text normalization
+
+## Project structure
+
+```
+rag.py                # the whole system
+test_rag.py           # unit tests
+eval_set.json         # easy evaluation set
+eval_hard.json        # paraphrased questions that expose weaknesses
+docs/                 # sample documents: English, Arabic and a PDF (replace with your own)
+README.md
+.gitignore
+```
+
+## Configuration
+
+Chunking and retrieval settings are constants at the top of `rag.py`:
+
+```python
+CHUNK_WORDS = 80
+CHUNK_OVERLAP = 20
+TOP_K = 3
+```
+
+## Known limitations and next steps
+
+- BM25 matches **words**, not meaning (see the hard evaluation set). Next step: add **vector embeddings** and combine both (hybrid search), then re-run `eval_hard.json` to measure the improvement.
+- No English stemming, so "hallucination" and "hallucinations" are different terms.
+- PDF support was tested on a small generated PDF. Scanned PDFs need OCR, which is not included.
+- The index is rebuilt on every run. Fine for small folders; for large ones, save it to disk.
+- Ideas: re-ranking, a small web interface, and measuring answer quality (not only retrieval) with an LLM judge.
+
+---
+
+**بالعربي:** نظام يجاوب على أسئلتك من ملفاتك مع ذكر المصدر. البحث مكتوب من الصفر بخوارزمية BM25، ويشتغل بدون إنترنت، وإذا حطيت مفتاح API يستخدم نموذج لغوي لصياغة الإجابة. تكامل النموذج اللغوي مجرَّب فعلياً بمفتاح صالح.
