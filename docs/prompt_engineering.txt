@@ -1,0 +1,7 @@
+Prompt engineering is the practice of writing instructions that make a language model produce reliable, useful output. A good prompt states the task clearly, describes the desired format, and provides the needed context.
+
+Zero-shot prompting gives the model only an instruction. Few-shot prompting adds a small number of examples that show the model the expected input and output pattern. Examples are often the fastest way to improve consistency.
+
+Chain-of-thought prompting asks the model to reason step by step before giving a final answer, which helps on multi-step problems. A system prompt sets the role and rules for the whole conversation, such as answering only from provided documents.
+
+Prompts should be tested like code. Keep a set of test inputs, change one thing at a time, and compare the results.

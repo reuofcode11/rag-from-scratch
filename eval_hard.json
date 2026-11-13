@@ -1,0 +1,8 @@
+[
+  {"question": "Why does a model make things up?", "expected_source": "evaluation.txt", "expected_text": "A hallucination happens when a model states something", "keywords": ["hallucination"]},
+  {"question": "How do I stop a model inventing facts?", "expected_source": "evaluation.txt", "expected_text": "reduce hallucinations", "keywords": ["hallucination"]},
+  {"question": "Which technique should I pick to teach my model a writing style?", "expected_source": "fine_tuning_vs_rag.md", "expected_text": "consistent style", "keywords": ["style"]},
+  {"question": "How can a program find the closest items to a query by meaning?", "expected_source": "vector_databases.pdf", "expected_text": "nearest neighbours of a query vector", "keywords": ["vector"]},
+  {"question": "Why is searching millions of vectors exactly so slow?", "expected_source": "vector_databases.pdf", "expected_text": "Exact nearest neighbour search is slow", "keywords": ["slow"]},
+  {"question": "كيف أمنع النموذج من اختلاق المعلومات؟", "expected_source": "arabic_rag.txt", "expected_text": "يمكن تقليل الهلوسة", "keywords": ["الهلوسة"]}
+]

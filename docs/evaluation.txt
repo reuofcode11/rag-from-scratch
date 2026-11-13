@@ -1,0 +1,7 @@
+Evaluating an AI system means measuring how well it performs on realistic tasks instead of trusting a few good-looking demos. For retrieval systems, the first thing to evaluate is the retriever, because the model cannot answer well from the wrong passages.
+
+Hit rate measures how often the correct source appears in the top results. Mean Reciprocal Rank (MRR) rewards putting the correct source higher in the ranking: if the correct source is ranked first the score is 1, second gives 0.5, third gives 0.33, and the final value is the average over all questions. MRR stands for mean reciprocal rank.
+
+A hallucination happens when a model states something that is not supported by its context or by facts. Grounding answers in retrieved text, asking for citations, and allowing the answer "I don't know" all reduce hallucinations.
+
+Build a small evaluation set with questions and the expected sources, and rerun it after every change to the system.
