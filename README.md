@@ -39,6 +39,10 @@ python rag.py --docs my_notes ask "your question"
 # Evaluate the retriever
 python rag.py eval
 python rag.py eval --eval-file eval_hard.json
+
+# Semantic and hybrid search (needs: pip install fastembed)
+python rag.py --retriever hybrid ask "your question"
+python rag.py compare --eval-file eval_paraphrase.json
 ```
 
 ### Example output (real run, extractive mode)
@@ -112,10 +116,32 @@ The easy set only proves the pipeline works. The hard set shows the real limits 
 - **"Which technique should I pick to teach my model a writing style?"** finds the right file, but only at rank 3.
 - Paraphrases that still share some words ("How do I stop a model inventing facts?") work, but rank lower.
 
+## Comparing retrievers
+
+`python rag.py compare --eval-file <file>` runs BM25, semantic search and hybrid search on the same questions. Results at k=3, using `paraphrase-multilingual-MiniLM-L12-v2`:
+
+| Question set | Retriever | File hit | File MRR | Chunk hit | Chunk MRR |
+|---|---|---|---|---|---|
+| `eval_set.json` (14 direct questions) | BM25 | 100% | 1.00 | 100% | 1.00 |
+| | Semantic | 100% | 0.92 | 93% | 0.82 |
+| | Hybrid | 100% | 1.00 | 100% | 0.93 |
+| `eval_hard.json` (6 paraphrases) | BM25 | 83% | 0.64 | 83% | 0.56 |
+| | Semantic | 67% | 0.56 | 50% | 0.50 |
+| | Hybrid | 83% | 0.64 | 83% | 0.64 |
+| `eval_paraphrase.json` (10 paraphrases, 5 Arabic-to-English) | BM25 | 67% | 0.63 | 60% | 0.57 |
+| | Semantic | 87% | 0.73 | 73% | 0.53 |
+| | Hybrid | 80% | 0.68 | 67% | 0.50 |
+
+What this shows:
+
+- **No retriever wins everywhere.** BM25 is best on direct questions; semantic search is best at finding the right passage across languages.
+- **Hybrid is not automatically better.** For an Arabic question about an English document, BM25 returns unrelated Arabic chunks that share common words. RRF then rewards those chunks for appearing in both rankings, which pushes the correct English chunk down.
+- **These sets are small** (one question is 7 to 17 points), so small differences are not conclusive. The cross-language questions were written to target a known weakness of keyword search.
+
 ## Tests
 
 ```bash
-python -m unittest test_rag -v
+python -m unittest -v
 ```
 
 The test suite currently includes 27 passing tests covering retrieval, document loading, PDF page numbers (skipped automatically if `pypdf` is missing), Arabic text normalization, error handling, the LLM call (with a mocked API response), and evaluation metrics.
@@ -138,12 +164,16 @@ config.py             # settings
 tokenizer.py          # tokenizing and Arabic normalization
 loader.py             # reading files and chunking
 bm25.py               # BM25 index and search
+semantic.py           # search by meaning (embeddings)
+hybrid.py             # combines both with Reciprocal Rank Fusion
 llm.py                # prompt, LLM call and extractive fallback
 evaluation.py         # retrieval metrics
 utils.py              # small helpers
 test_rag.py           # unit tests
+test_hybrid.py        # tests for semantic and hybrid search
 eval_set.json         # easy evaluation set
 eval_hard.json        # paraphrased questions that expose weaknesses
+eval_paraphrase.json  # rephrased and Arabic-to-English questions
 docs/                 # sample documents: English, Arabic and a PDF (replace with your own)
 README.md
 .gitignore
@@ -162,7 +192,7 @@ TOP_K = 3
 
 ## Known limitations and next steps
 
-- BM25 matches **words**, not meaning (see the hard evaluation set). Next step: add **vector embeddings** and combine both (hybrid search), then re-run `eval_hard.json` to measure the improvement.
+- BM25 matches **words**, not meaning. Semantic and hybrid search help, but see the comparison above: next step is to try weighting the two rankings, and to test it on new questions.
 - No English stemming, so "hallucination" and "hallucinations" are different terms.
 - PDF support was tested on a small generated PDF. Scanned PDFs need OCR, which is not included.
 - The index is rebuilt on every run. Fine for small folders; for large ones, save it to disk.

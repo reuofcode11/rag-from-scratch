@@ -25,11 +25,14 @@ from pathlib import Path
 from bm25 import BM25Index, load_index
 from config import TOP_K
 from evaluation import evaluate, render_eval
+from hybrid import HybridIndex
 from llm import answer_question, build_prompt
 from loader import Chunk, build_chunks, chunk_text, describe, load_documents
+from semantic import SemanticIndex, load_embedder
 from tokenizer import tokenize
 
 HERE = Path(__file__).resolve().parent
+RETRIEVERS = ("bm25", "semantic", "hybrid")
 
 # Names that other code (and the tests) can use through `import rag`.
 __all__ = [
@@ -47,10 +50,47 @@ def print_answer(result):
             print(f"  [{i}] {s['source']}{page} (chunk {s['chunk']}, score {s['score']})")
 
 
+def build_retrievers(keyword_index, names):
+    """Return {name: index}. The embedding model is loaded only if a retriever needs it."""
+    indexes = {"bm25": keyword_index}
+    if any(name != "bm25" for name in names):
+        indexes["semantic"] = SemanticIndex(keyword_index.chunks, load_embedder())
+        indexes["hybrid"] = HybridIndex([keyword_index, indexes["semantic"]])
+    return {name: indexes[name] for name in names}
+
+
+def compare(indexes, items, k):
+    """One table row of retrieval metrics per retriever."""
+    lines = [f"{'retriever':<10} {'file hit':>8} {'MRR':>5} {'chunk hit':>9} {'MRR':>5}"]
+    for name, index in indexes.items():
+        _, m = evaluate(index, items, k)
+        chunk_hit = "-" if m["chunk_hit_rate"] is None else f"{m['chunk_hit_rate']:.0%}"
+        chunk_mrr = "-" if m["chunk_mrr"] is None else f"{m['chunk_mrr']:.2f}"
+        lines.append(f"{name:<10} {m['hit_rate']:>8.0%} {m['mrr']:>5.2f} {chunk_hit:>9} {chunk_mrr:>5}")
+    return "\n".join(lines)
+
+
+def positive_int(text):
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError("must be 1 or more")
+    return value
+
+
+def load_eval_items(path):
+    """Read an evaluation file, with a clear message instead of a traceback."""
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise SystemExit(f"Cannot read evaluation file '{path}': {error}") from None
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Ask questions about your own files (RAG).")
     parser.add_argument("--docs", default=str(HERE / "docs"), help="Folder with your documents (default: docs)")
-    parser.add_argument("-k", type=int, default=TOP_K, help="How many chunks to retrieve")
+    parser.add_argument("-k", type=positive_int, default=TOP_K, help="How many chunks to retrieve")
+    parser.add_argument("--retriever", choices=RETRIEVERS, default="bm25",
+                        help="Search method (default: bm25)")
     sub = parser.add_subparsers(dest="command", required=True)
 
     ask = sub.add_parser("ask", help="Ask one question")
@@ -59,8 +99,13 @@ def main(argv=None):
     ev = sub.add_parser("eval", help="Evaluate retrieval quality")
     ev.add_argument("--eval-file", default=str(HERE / "eval_set.json"))
 
+    cmp_parser = sub.add_parser("compare", help="Compare all retrievers on an evaluation file")
+    cmp_parser.add_argument("--eval-file", default=str(HERE / "eval_set.json"))
+
     args = parser.parse_args(argv)
-    index = load_index(args.docs)
+    names = RETRIEVERS if args.command == "compare" else (args.retriever,)
+    indexes = build_retrievers(load_index(args.docs), names)
+    index = indexes[names[0]]
 
     if args.command == "ask":
         print_answer(answer_question(args.question, index, args.k))
@@ -71,8 +116,11 @@ def main(argv=None):
             if not question:
                 break
             print_answer(answer_question(question, index, args.k))
+    elif args.command == "compare":
+        items = load_eval_items(args.eval_file)
+        print(compare(indexes, items, args.k))
     else:
-        items = json.loads(Path(args.eval_file).read_text(encoding="utf-8"))
+        items = load_eval_items(args.eval_file)
         rows, metrics = evaluate(index, items, args.k)
         print(render_eval(rows, metrics, args.k))
     return 0
