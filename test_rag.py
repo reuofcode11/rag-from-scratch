@@ -171,7 +171,7 @@ class GenerationTests(unittest.TestCase):
         fake_response = mock.MagicMock()
         fake_response.__enter__.return_value = io.StringIO(fake_body)
         with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test-key"}), \
-                mock.patch("rag.urllib.request.urlopen", return_value=fake_response) as urlopen:
+                mock.patch("llm.urllib.request.urlopen", return_value=fake_response) as urlopen:
             result = rag.answer_question("What does RAG stand for?", self.index)
         self.assertEqual(result["mode"], "llm")
         self.assertIn("[1]", result["answer"])

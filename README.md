@@ -77,7 +77,7 @@ python rag.py ask "When should I use fine-tuning instead of RAG?"
 
 The output header shows `llm mode` or `extractive mode` so you always know which one ran.
 If the call fails you get a clear message (for example `HTTP 404: the model name is not valid`) and the tool falls back to the extractive answer.
-To use another provider, change only `call_llm()` in `rag.py`.
+To use another provider, change only `call_llm()` in `llm.py`.
 
 ## Arabic support
 
@@ -133,18 +133,26 @@ The test suite currently includes 27 passing tests covering retrieval, document 
 ## Project structure
 
 ```
-rag.py                # the whole system
+rag.py                # command line entry point
+config.py             # settings
+tokenizer.py          # tokenizing and Arabic normalization
+loader.py             # reading files and chunking
+bm25.py               # BM25 index and search
+llm.py                # prompt, LLM call and extractive fallback
+evaluation.py         # retrieval metrics
+utils.py              # small helpers
 test_rag.py           # unit tests
 eval_set.json         # easy evaluation set
 eval_hard.json        # paraphrased questions that expose weaknesses
 docs/                 # sample documents: English, Arabic and a PDF (replace with your own)
 README.md
 .gitignore
+.github/workflows/     # runs the tests on every push
 ```
 
 ## Configuration
 
-Chunking and retrieval settings are constants at the top of `rag.py`:
+Chunking and retrieval settings are constants in `config.py`:
 
 ```python
 CHUNK_WORDS = 80

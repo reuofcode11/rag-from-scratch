@@ -1,0 +1,94 @@
+"""Generate an answer with an LLM, or extract one when no API key is set."""
+
+import json
+import os
+import re
+import urllib.error
+import urllib.request
+
+from config import API_URL, API_VERSION, DEFAULT_MODEL, TOP_K
+from loader import describe
+from tokenizer import tokenize
+from utils import warn
+
+
+def build_prompt(question, hits):
+    context = "\n\n".join(
+        f"[{i}] (source: {describe(chunk)})\n{chunk.text}" for i, (chunk, _) in enumerate(hits, start=1)
+    )
+    return (
+        "You are a careful assistant. Answer the question using ONLY the context below.\n"
+        "Cite the passages you used like [1] or [2]. "
+        "If the answer is not in the context, say that you don't know.\n\n"
+        f"Context:\n{context}\n\n"
+        f"Question: {question}\n"
+        "Answer:"
+    )
+
+
+def call_llm(prompt):
+    """Call the Anthropic Messages API. Returns None if there is no key or the call fails."""
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key:
+        return None
+    body = json.dumps(
+        {
+            "model": os.environ.get("RAG_MODEL", DEFAULT_MODEL),
+            "max_tokens": 500,
+            "messages": [{"role": "user", "content": prompt}],
+        }
+    ).encode("utf-8")
+    request = urllib.request.Request(
+        API_URL,
+        data=body,
+        headers={
+            "content-type": "application/json",
+            "x-api-key": key,
+            "anthropic-version": API_VERSION,
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            data = json.load(response)
+        return "".join(b.get("text", "") for b in data["content"] if b.get("type") == "text").strip()
+    except urllib.error.HTTPError as error:
+        hints = {
+            401: "the API key is invalid",
+            403: "the API key is not allowed to use this model",
+            404: "the model name is not valid; check the RAG_MODEL environment variable",
+            429: "rate limit reached, try again later",
+        }
+        warn(f"LLM call failed (HTTP {error.code}: {hints.get(error.code, error.reason)}). "
+             "Using the extractive answer instead.")
+        return None
+    except (urllib.error.URLError, KeyError, ValueError, TimeoutError) as error:
+        warn(f"LLM call failed ({error}). Using the extractive answer instead.")
+        return None
+
+
+def extractive_answer(question, hits, n=2):
+    """No-LLM fallback: return the sentences that share the most words with the question."""
+    query_terms = set(tokenize(question))
+    candidates = []
+    for chunk, _ in hits:
+        for sentence in re.split(r"(?<=[.!?؟])\s+|\n+", chunk.text):
+            overlap = len(query_terms & set(tokenize(sentence)))
+            if overlap:
+                candidates.append((overlap, sentence.strip().lstrip("# ")))
+    best = sorted(candidates, key=lambda c: -c[0])[:n]
+    return " ".join(sentence for _, sentence in best) or hits[0][0].text[:300]
+
+
+def answer_question(question, index, k=TOP_K):
+    """Run retrieval + generation. Returns a dict with the answer, the mode and the sources."""
+    hits = index.search(question, k)
+    if not hits:
+        return {"answer": "I couldn't find anything relevant in your documents.", "mode": "none", "sources": []}
+
+    llm_answer = call_llm(build_prompt(question, hits))
+    mode = "llm" if llm_answer else "extractive"
+    answer = llm_answer or extractive_answer(question, hits)
+    sources = [
+        {"source": c.source, "page": c.page, "chunk": c.position, "score": round(s, 2)} for c, s in hits
+    ]
+    return {"answer": answer, "mode": mode, "sources": sources}
