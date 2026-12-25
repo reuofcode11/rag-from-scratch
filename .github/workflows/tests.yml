@@ -11,4 +11,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pypdf
-      - run: python -m unittest test_rag -v
+      - run: python -m unittest -v
