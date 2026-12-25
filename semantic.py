@@ -1,8 +1,11 @@
 """Search by meaning: every text becomes a vector, and similar meanings give similar vectors."""
 
 import math
+import re
 
-from config import EMBEDDING_MODEL, TOP_K
+from config import EMBEDDING_MODEL, SENTENCE_WEIGHT, TOP_K
+
+SENTENCE_END = re.compile(r"(?<=[.!?؟])\s+")
 
 
 def load_embedder(model_name=EMBEDDING_MODEL):
@@ -40,6 +43,41 @@ class SemanticIndex:
         scored = [
             (sum(a * b for a, b in zip(query_vector, vector)), i)
             for i, vector in enumerate(self.vectors)
+        ]
+        scored.sort(key=lambda pair: (-pair[0], pair[1]))
+        return [(self.chunks[i], score) for score, i in scored[:k]]
+
+
+def split_sentences(text):
+    return [s for s in SENTENCE_END.split(text) if s.strip()]
+
+
+def dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+class SentenceSemanticIndex(SemanticIndex):
+    """Scores a chunk by its whole text AND its best sentence.
+
+    One vector for a chunk that covers several topics can hide the one sentence
+    that answers the question. A sentence alone loses its context. This mixes both.
+    """
+
+    def __init__(self, chunks, embed, sentence_weight=SENTENCE_WEIGHT):
+        super().__init__(chunks, embed)
+        self.sentence_weight = sentence_weight
+        self.sentence_vectors = [
+            [normalize(v) for v in embed(split_sentences(c.text))] for c in chunks
+        ]
+
+    def search(self, query, k=TOP_K):
+        if not self.chunks:
+            return []
+        query_vector = normalize(self.embed([query])[0])
+        w = self.sentence_weight
+        scored = [
+            ((1 - w) * dot(query_vector, whole) + w * max(dot(query_vector, s) for s in parts), i)
+            for i, (whole, parts) in enumerate(zip(self.vectors, self.sentence_vectors))
         ]
         scored.sort(key=lambda pair: (-pair[0], pair[1]))
         return [(self.chunks[i], score) for score, i in scored[:k]]
