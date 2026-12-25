@@ -1,0 +1,3 @@
+A unit test checks one small piece of code in isolation and runs in milliseconds. An integration test checks that several parts work together, for example an application and its database.
+
+When a bug is fixed, a regression test is added so that the same mistake cannot return unnoticed. A mock replaces a slow or external dependency with a controlled fake, which keeps tests fast and repeatable. High coverage shows which lines ran, not whether the assertions were meaningful.

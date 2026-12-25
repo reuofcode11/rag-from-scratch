@@ -1,0 +1,3 @@
+A web API lets one program request data or actions from another over HTTP. A GET request reads a resource and should not change anything, while POST usually creates something new.
+
+Status codes report what happened: 200 means success, 404 means the resource was not found, and 429 means the client sent too many requests. Rate limiting protects a server from being overwhelmed. A client can retry a failed call, waiting longer after each attempt.

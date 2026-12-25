@@ -1,0 +1,5 @@
+Version control records the history of a project so that any earlier state can be recovered. Git stores that history as a chain of commits, and every commit keeps a snapshot of the files together with its author and a message.
+
+A branch is a movable pointer to a commit. Developers create a branch to work on a feature without disturbing the main line, and later merge it back. A merge conflict happens when two branches change the same lines, and a person has to decide which version to keep.
+
+A pull request asks the maintainers of a project to review changes before they are merged.

@@ -1,0 +1,3 @@
+A model overfits when it memorizes the training examples, including their noise, and then performs poorly on new data. The usual sign is a training error that keeps falling while the validation error starts to rise.
+
+More data, a simpler model, dropout and early stopping all help. A test set must stay untouched until the end, because choosing settings by looking at it makes the reported score too optimistic.
