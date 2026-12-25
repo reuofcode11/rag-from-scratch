@@ -1,0 +1,17 @@
+[
+  {"question": "كيف يستطيع نموذج الذكاء الاصطناعي الاستفادة من معلومات لم يتعلمها أثناء تدريبه؟", "expected_source": "arabic_rag.txt", "expected_text": "ما تعلمه النموذج أثناء التدريب"},
+  {"question": "لماذا لا نعطي نظام RAG المستند كاملًا مباشرة ليبحث فيه؟", "expected_source": "arabic_rag.txt", "expected_text": "لأن المستند الكامل طويل ويصعب البحث فيه"},
+  {"question": "كيف يمكن جعل إجابة النموذج أقل اعتمادًا على المعلومات التي يخترعها؟", "expected_source": "arabic_rag.txt", "expected_text": "ويمكن تقليل الهلوسة"},
+  {"question": "ما الفرق بين إعطاء النموذج تعليمات فقط وإعطائه أمثلة توضح الإجابة المطلوبة؟", "expected_source": "arabic_prompts.txt", "expected_text": "أما الطلب بأمثلة قليلة"},
+  {"question": "كيف نعرف إذا كان تعديل التعليمات الموجهة للنموذج قد حسّن أداءه فعلًا؟", "expected_source": "arabic_prompts.txt", "expected_text": "ونغير شيئاً واحداً في كل مرة"},
+  {"question": "What problems can arise when dividing a document into pieces that are excessively short?", "expected_source": "rag_intro.txt", "expected_text": "Chunks that are too small lose context"},
+  {"question": "How does a language model identify which words in a sentence deserve more attention?", "expected_source": "transformers.txt", "expected_text": "The attention mechanism lets the model decide"},
+  {"question": "What information should an effective instruction provide to guide an AI model's response?", "expected_source": "prompt_engineering.txt", "expected_text": "A good prompt states the task clearly"},
+  {"question": "Why is testing the retrieval component important before evaluating the quality of the generated answer?", "expected_source": "evaluation.txt", "expected_text": "the first thing to evaluate is the retriever"},
+  {"question": "Which approach should you choose when your application needs access to frequently updated information without retraining the model?", "expected_source": "fine_tuning_vs_rag.md", "expected_text": "supplies fresh knowledge in the prompt"},
+  {"question": "ليش نخلي المقاطع المتجاورة تشترك في بعض الكلمات؟", "expected_source": "rag_intro.txt", "expected_text": "so that a sentence at a boundary is not lost"},
+  {"question": "كيف أخلي النموذج يفكر خطوة بخطوة قبل ما يعطيني الجواب؟", "expected_source": "prompt_engineering.txt", "expected_text": "Chain-of-thought prompting asks the model to reason step by step"},
+  {"question": "كيف نقيس إذا المصدر الصحيح طلع في أعلى النتائج ولا تحت؟", "expected_source": "evaluation.txt", "expected_text": "rewards putting the correct source higher"},
+  {"question": "متى يكون تدريب النموذج على أمثلتي أنا خيار مناسب؟", "expected_source": "fine_tuning_vs_rag.md", "expected_text": "It is useful for teaching a consistent style"},
+  {"question": "كم حجم النص اللي يقدر النموذج يقرأه مرة وحدة؟", "expected_source": "transformers.txt", "expected_text": "The context window is the maximum number of tokens"}
+]
