@@ -42,6 +42,7 @@ python rag.py eval --eval-file eval_hard.json
 
 # Semantic and hybrid search (needs: pip install fastembed)
 python rag.py --retriever hybrid ask "your question"
+python rag.py --retriever mix-abstain ask "your question"
 python rag.py compare --eval-file eval_paraphrase.json
 ```
 
@@ -118,7 +119,7 @@ The easy set only proves the pipeline works. The hard set shows the real limits 
 
 ## Comparing retrievers
 
-`python rag.py compare --eval-file <file>` runs BM25, semantic search and hybrid search on the same questions. Results at k=3, using `paraphrase-multilingual-MiniLM-L12-v2`:
+`python rag.py compare --eval-file <file>` runs BM25, semantic search and two hybrid methods on the same questions. The newer `mix-abstain` method and its results are described in [benchmark/README.md](benchmark/README.md). Results at k=3, using `paraphrase-multilingual-MiniLM-L12-v2`:
 
 | Question set | Retriever | File hit | File MRR | Chunk hit | Chunk MRR |
 |---|---|---|---|---|---|
@@ -144,7 +145,7 @@ What this shows:
 python -m unittest -v
 ```
 
-The test suite currently includes 27 passing tests covering retrieval, document loading, PDF page numbers (skipped automatically if `pypdf` is missing), Arabic text normalization, error handling, the LLM call (with a mocked API response), and evaluation metrics.
+The test suite currently includes 43 passing tests covering keyword, semantic and hybrid retrieval, document loading, PDF page numbers (skipped automatically if `pypdf` is missing), Arabic text normalization, error handling, the LLM call (with a mocked API response), and evaluation metrics.
 
 ## Technologies
 
@@ -165,7 +166,7 @@ tokenizer.py          # tokenizing and Arabic normalization
 loader.py             # reading files and chunking
 bm25.py               # BM25 index and search
 semantic.py           # search by meaning (embeddings)
-hybrid.py             # combines both with Reciprocal Rank Fusion
+hybrid.py             # rank fusion: plain RRF and the abstaining variant
 llm.py                # prompt, LLM call and extractive fallback
 evaluation.py         # retrieval metrics
 utils.py              # small helpers
@@ -192,7 +193,8 @@ TOP_K = 3
 
 ## Known limitations and next steps
 
-- BM25 matches **words**, not meaning. Semantic and hybrid search help, but see the comparison above: next step is to try weighting the two rankings, and to test it on new questions.
+- BM25 matches **words**, not meaning. Semantic and hybrid search help, but see the comparison above: `mix-abstain` did better on the development set, and still has to be confirmed on the held-out test.
+- The embedding model reads at most 128 tokens, so the end of some long Arabic chunks is not seen.
 - No English stemming, so "hallucination" and "hallucinations" are different terms.
 - PDF support was tested on a small generated PDF. Scanned PDFs need OCR, which is not included.
 - The index is rebuilt on every run. Fine for small folders; for large ones, save it to disk.

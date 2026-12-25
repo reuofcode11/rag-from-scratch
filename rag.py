@@ -25,14 +25,14 @@ from pathlib import Path
 from bm25 import BM25Index, load_index
 from config import TOP_K
 from evaluation import evaluate, render_eval
-from hybrid import HybridIndex
+from hybrid import AbstainHybridIndex, HybridIndex
 from llm import answer_question, build_prompt
 from loader import Chunk, build_chunks, chunk_text, describe, load_documents
-from semantic import SemanticIndex, load_embedder
+from semantic import SemanticIndex, SentenceSemanticIndex, load_embedder
 from tokenizer import tokenize
 
 HERE = Path(__file__).resolve().parent
-RETRIEVERS = ("bm25", "semantic", "hybrid")
+RETRIEVERS = ("bm25", "semantic", "hybrid", "mix-abstain")
 
 # Names that other code (and the tests) can use through `import rag`.
 __all__ = [
@@ -54,19 +54,23 @@ def build_retrievers(keyword_index, names):
     """Return {name: index}. The embedding model is loaded only if a retriever needs it."""
     indexes = {"bm25": keyword_index}
     if any(name != "bm25" for name in names):
-        indexes["semantic"] = SemanticIndex(keyword_index.chunks, load_embedder())
+        embed = load_embedder()
+        indexes["semantic"] = SemanticIndex(keyword_index.chunks, embed)
         indexes["hybrid"] = HybridIndex([keyword_index, indexes["semantic"]])
+        if "mix-abstain" in names:
+            mixed = SentenceSemanticIndex(keyword_index.chunks, embed)
+            indexes["mix-abstain"] = AbstainHybridIndex(keyword_index, mixed)
     return {name: indexes[name] for name in names}
 
 
 def compare(indexes, items, k):
     """One table row of retrieval metrics per retriever."""
-    lines = [f"{'retriever':<10} {'file hit':>8} {'MRR':>5} {'chunk hit':>9} {'MRR':>5}"]
+    lines = [f"{'retriever':<11} {'file hit':>8} {'MRR':>5} {'chunk hit':>9} {'MRR':>5}"]
     for name, index in indexes.items():
         _, m = evaluate(index, items, k)
         chunk_hit = "-" if m["chunk_hit_rate"] is None else f"{m['chunk_hit_rate']:.0%}"
         chunk_mrr = "-" if m["chunk_mrr"] is None else f"{m['chunk_mrr']:.2f}"
-        lines.append(f"{name:<10} {m['hit_rate']:>8.0%} {m['mrr']:>5.2f} {chunk_hit:>9} {chunk_mrr:>5}")
+        lines.append(f"{name:<11} {m['hit_rate']:>8.0%} {m['mrr']:>5.2f} {chunk_hit:>9} {chunk_mrr:>5}")
     return "\n".join(lines)
 
 

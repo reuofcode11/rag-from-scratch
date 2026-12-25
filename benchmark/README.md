@@ -1,6 +1,6 @@
 # Benchmark
 
-Run `python benchmark.py run --retrievers bm25 semantic hybrid`.
+Run `python benchmark.py run --retrievers bm25 semantic hybrid mix-abstain`.
 
 - `docs/`: 24 short documents in English and Arabic on separate topics. The 16 new ones were drafted with AI help for this benchmark.
 - `dev.json`: 30 questions for development and tuning, drafted with AI help by the same assistant that helps design the retrievers, so treat its results as optimistic.
@@ -34,3 +34,20 @@ Recall@1 / Recall@3 / MRR@5, using `paraphrase-multilingual-MiniLM-L12-v2`.
 Plain RRF hurts cross-language retrieval: BM25 can only match passages in the
 language of the question, and fusion rewards those passages. Groups are small,
 and these are development questions, not the held-out test.
+
+## Stage 3 results (development set)
+
+`mix-abstain` scores chunks by whole text and best sentence, and lets BM25 abstain
+when it has no evidence. Recall@3 / MRR@5:
+
+| group (n) | Semantic | Hybrid (RRF) | mix-abstain |
+|---|---|---|---|
+| all (30) | 83% / 0.66 | 57% / 0.46 | 87% / 0.75 |
+| direct (8) | 100% / 1.00 | 100% / 1.00 | 100% / 1.00 |
+| paraphrase (8) | 62% / 0.39 | 62% / 0.35 | 75% / 0.53 |
+| ar_to_en (7) | 71% / 0.38 | 29% / 0.19 | 71% / 0.54 |
+| en_to_ar (7) | 100% / 0.86 | 29% / 0.23 | 100% / 0.93 |
+
+These numbers are optimistic: the method was chosen on this set. The held-out
+test has not been run yet. All attempts, including the failed ones, are in
+[EXPERIMENTS.md](EXPERIMENTS.md).
