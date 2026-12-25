@@ -1,0 +1,3 @@
+A database index is a separate sorted structure that lets the database find rows without reading the whole table. Most relational databases use a B-tree for this purpose.
+
+Indexes speed up reads but slow down writes, because every insert or update must also change the index. An index on a column with very few distinct values rarely helps. The query planner decides whether using an index is cheaper than scanning the table.

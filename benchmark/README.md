@@ -1,0 +1,34 @@
+# Benchmark
+
+Run `python benchmark.py run --retrievers bm25 semantic hybrid`.
+
+- `docs/`: 23 short documents in English and Arabic on separate topics. The 16 new ones were drafted with AI help for this benchmark.
+- `dev.json`: 30 questions for development and tuning, drafted with AI help by the same assistant that helps design the retrievers, so treat its results as optimistic.
+- `test.json`: held-out questions written by the project author. They are run once, after all design choices are final. No setting may be changed because of their results.
+
+Each question has one relevant passage: a chunk of `expected_source` that contains `expected_text`.
+
+| category | meaning |
+|---|---|
+| `direct` | same language, shares words with the passage |
+| `paraphrase` | same language, different words |
+| `ar_to_en` | Arabic question, English passage |
+| `en_to_ar` | English question, Arabic passage |
+
+Limits: the corpus is small and written for this purpose, so results do not tell how the retrievers behave on large real collections.
+
+## Stage 2 results (development set, 30 questions)
+
+Recall@1 / Recall@3 / MRR@5, using `paraphrase-multilingual-MiniLM-L12-v2`.
+
+| group (n) | BM25 | Semantic | Hybrid (RRF) |
+|---|---|---|---|
+| all (30) | 37% / 40% / 0.38 | 50% / 83% / 0.66 | 30% / 57% / 0.46 |
+| direct (8) | 100% / 100% / 1.00 | 100% / 100% / 1.00 | 100% / 100% / 1.00 |
+| paraphrase (8) | 38% / 50% / 0.42 | 12% / 62% / 0.39 | 12% / 62% / 0.35 |
+| ar_to_en (7) | 0% / 0% / 0.00 | 14% / 71% / 0.38 | 0% / 29% / 0.19 |
+| en_to_ar (7) | 0% / 0% / 0.00 | 71% / 100% / 0.86 | 0% / 29% / 0.23 |
+
+Plain RRF hurts cross-language retrieval: BM25 can only match passages in the
+language of the question, and fusion rewards those passages. Groups are small,
+and these are development questions, not the held-out test.

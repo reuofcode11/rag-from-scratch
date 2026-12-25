@@ -1,0 +1,5 @@
+Transformers are the neural network architecture behind modern language models. Text is split into tokens, and each token is converted into an embedding, which is a vector of numbers that represents its meaning.
+
+The attention mechanism lets the model decide which other tokens are most relevant when processing each token. This allows it to connect words that are far apart in a sentence. Stacking many attention layers lets the model build up a deep understanding of language.
+
+The context window is the maximum number of tokens the model can read at one time, including the prompt and the answer. If a document is longer than the context window, it must be shortened or split, which is one reason retrieval systems select only the most relevant passages.

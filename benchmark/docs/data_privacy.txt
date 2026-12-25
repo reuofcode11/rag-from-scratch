@@ -1,0 +1,3 @@
+Personal data is any information that can identify a person, directly or in combination with other facts. Data minimisation means collecting only what a task really needs and deleting it when it is no longer required.
+
+Anonymisation removes the link to a person permanently. Pseudonymisation replaces names with codes, but whoever holds the key can reverse it. Passwords should never be stored as plain text; they are stored as salted hashes.
