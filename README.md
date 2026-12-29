@@ -9,18 +9,20 @@ Ask questions about your own documents, in Arabic or English, and get answers **
 
 ## Results
 
-Development set, 30 questions, one correct passage per question:
+Held-out test: 30 questions written by the project author, run once on 30 December 2026 after all design choices were final.
 
-| Retriever | Recall@1 | Recall@3 | MRR@5 | Time per question |
-|---|---|---|---|---|
-| BM25 | 37% | 40% | 0.38 | under 1 ms |
-| Semantic | 50% | 83% | 0.66 | 12 ms |
-| Hybrid (RRF) | 30% | 57% | 0.46 | 12 ms |
-| `mix-abstain` | 60% | 87% | 0.75 | 15 ms |
-| `rerank` (optional) | 90% | 100% | 0.94 | 3.3 s |
+| Retriever | Recall@1 | Recall@3 | MRR@5 | Dev MRR@5 | Time per question |
+|---|---|---|---|---|---|
+| BM25 | 47% | 50% | 0.49 | 0.38 | under 1 ms |
+| Semantic | 70% | 97% | 0.82 | 0.66 | 15 ms |
+| Hybrid (RRF) | 50% | 60% | 0.57 | 0.46 | 17 ms |
+| `mix-abstain` | 77% | 97% | 0.86 | 0.75 | 18 ms |
+| `rerank` (optional) | 93% | 93% | 0.94 | 0.94 | 3.6 s |
 
-- Plain rank fusion was **worse** than semantic search alone, mostly when the question and the passage were in different languages. `mix-abstain` was designed to fix that.
-- **These numbers are optimistic:** the methods were chosen on this set. A separate set of 30 held-out questions has not been run yet.
+- **Plain rank fusion was worse than semantic search alone** on both sets, because of questions and passages in different languages (RRF Recall@3 on the test: 0% Arabic-to-English, 29% English-to-Arabic).
+- **`mix-abstain` kept a small lead over semantic search:** MRR@5 0.86 against 0.82, with the same Recall@3. The gap was larger on the development set, where the method was chosen.
+- **`rerank` put the right passage first most often** (28 of 30), but its Recall@3 was one question lower than `mix-abstain`.
+- One question is about 3 points, so small differences are not conclusive.
 - Times are medians on a 2-core GitHub Codespace. Per-category results are in [benchmark/README.md](benchmark/README.md).
 
 ## Quick start

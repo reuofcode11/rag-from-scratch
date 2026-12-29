@@ -88,3 +88,22 @@ alone. On the development set no question was ranked lower than before.
   development set (+0.19). Expect the held-out test to be lower than dev.
 - A chunk that is not among the 10 candidates cannot be recovered.
 - `rerank` is optional and not the default, because of its speed, size and licence.
+
+# Final run on the held-out test
+
+30 December 2026, one run, all five methods. No setting was changed afterwards.
+
+| method | Recall@1 | Recall@3 | MRR@5 | dev MRR@5 |
+|---|---|---|---|---|
+| BM25 | 0.47 | 0.50 | 0.49 | 0.38 |
+| semantic | 0.70 | 0.97 | 0.82 | 0.66 |
+| RRF | 0.50 | 0.60 | 0.57 | 0.46 |
+| mix-abstain | 0.77 | 0.97 | 0.86 | 0.75 |
+| rerank | 0.93 | 0.93 | 0.94 | 0.94 |
+
+- The order by MRR@5 is the same as on the development set.
+- The test was expected to score lower than dev. It did not: the test questions turned
+  out easier for every method except `rerank`, which scored the same.
+- The lead of `mix-abstain` over semantic search shrank from +0.09 to +0.04.
+- `rerank` had lower Recall@3 than `mix-abstain` (one question). On the development
+  set it had not ranked any question lower.

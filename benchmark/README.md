@@ -48,8 +48,8 @@ when it has no evidence. Recall@3 / MRR@5:
 | ar_to_en (7) | 71% / 0.38 | 29% / 0.19 | 71% / 0.54 |
 | en_to_ar (7) | 100% / 0.86 | 29% / 0.23 | 100% / 0.93 |
 
-These numbers are optimistic: the method was chosen on this set. The held-out
-test has not been run yet. All attempts, including the failed ones, are in
+These numbers are optimistic: the method was chosen on this set (see the test
+results below). All attempts, including the failed ones, are in
 [EXPERIMENTS.md](EXPERIMENTS.md).
 
 ## Stage 4 results (development set)
@@ -70,3 +70,25 @@ The price is about 3.3 seconds per question on a 2-core machine. To reproduce:
 ```bash
 python benchmark.py run --retrievers bm25 semantic hybrid mix-abstain rerank
 ```
+
+## Held-out test results
+
+Run once on 30 December 2026, after all design choices were final. Nothing was
+changed because of these results. Raw output: `results_test.json`.
+
+Recall@3 / MRR@5:
+
+| group (n) | BM25 | Semantic | Hybrid (RRF) | mix-abstain | rerank |
+|---|---|---|---|---|---|
+| all (30) | 50% / 0.49 | 97% / 0.82 | 60% / 0.57 | 97% / 0.86 | 93% / 0.94 |
+| direct (8) | 100% / 1.00 | 100% / 0.94 | 100% / 1.00 | 100% / 0.94 | 100% / 1.00 |
+| paraphrase (8) | 88% / 0.84 | 100% / 0.79 | 100% / 0.94 | 100% / 0.85 | 88% / 0.91 |
+| ar_to_en (7) | 0% / 0.00 | 86% / 0.79 | 0% / 0.06 | 86% / 0.79 | 86% / 0.86 |
+| en_to_ar (7) | 0% / 0.00 | 100% / 0.74 | 29% / 0.15 | 100% / 0.86 | 100% / 1.00 |
+
+- BM25 found no passage in the other language, as expected from word matching.
+- `mix-abstain` is not the best in every group: plain hybrid ranked same-language
+  paraphrases higher (0.94 against 0.85).
+- Test scores are higher than development scores for every method except `rerank`,
+  which is equal. The two sets differ in difficulty, so compare methods within a
+  set, not across sets.
