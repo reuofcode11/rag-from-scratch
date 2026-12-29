@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 import rag
+from llm import extractive_answer
 
 HERE = Path(__file__).parent
 DOCS = HERE / "docs"
@@ -165,6 +166,16 @@ class GenerationTests(unittest.TestCase):
         self.assertEqual(result["mode"], "extractive")
         self.assertIn("tokens", result["answer"])
         self.assertEqual(result["sources"][0]["source"], "transformers.txt")
+
+    def test_overlapping_chunks_do_not_repeat_a_sentence(self):
+        full = "Grounding answers reduces hallucinations."
+        hits = [(rag.Chunk("a.txt", 0, "answers reduces hallucinations."), 2.0),
+                (rag.Chunk("a.txt", 1, full + " " + full), 1.0),
+                (rag.Chunk("b.txt", 0, "Hallucinations are made up facts."), 0.5)]
+        answer = extractive_answer("What reduces hallucinations?", hits)
+        self.assertEqual(answer.count("reduces hallucinations"), 1)
+        self.assertIn(full, answer)
+        self.assertIn("made up facts", answer)
 
     def test_llm_mode_with_mocked_api_response(self):
         fake_body = json.dumps({"content": [{"type": "text", "text": "RAG means retrieval-augmented generation [1]."}]})

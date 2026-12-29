@@ -32,8 +32,7 @@ git clone https://github.com/reuofcode11/rag-from-scratch.git
 cd rag-from-scratch
 python rag.py ask "What does RAG stand for?"
 
-pip install fastembed   # semantic, hybrid and re-ranking
-pip install pypdf       # PDF files
+pip install -r requirements.txt   # optional: semantic search, re-ranking and PDF files
 ```
 
 ## How it works
@@ -199,7 +198,7 @@ What this shows:
 python -m unittest -v
 ```
 
-57 tests cover search, fusion, re-ranking, document loading, Arabic normalization, the metrics, the benchmark command and error handling. They use fake models and a mocked API, so no download or key is needed. GitHub Actions runs them on every push.
+58 tests cover search, fusion, re-ranking, document loading, Arabic normalization, the metrics, the benchmark command and error handling. They use fake models and a mocked API, so no download or key is needed. GitHub Actions runs them on every push.
 
 ## Project structure
 
@@ -247,7 +246,14 @@ TOP_K = 3
 - No English stemming, so "hallucination" and "hallucinations" are different terms.
 - PDF support was tested on a small generated PDF. Scanned PDFs need OCR, which is not included.
 - The index is rebuilt on every run. Fine for small folders; for large ones, save it to disk.
+- There is no confidence threshold, so an unrelated question can still get an answer with sources. With keyword search this happens when one common word matches: "ما أفضل سيارة للشراء؟" returns passages about retrieval. Semantic search always returns results.
+- Arabic normalization is light: `ة` and `ه` are not unified, a stacked prefix as in `وبالاسترجاع` is not removed, and `والدين` (parents) is cut to `دين`.
+- The benchmark measures retrieval only, not the quality of the generated answer.
 - Ideas: a small web interface, and measuring answer quality (not only retrieval) with an LLM judge.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The downloaded models have their own licences; the optional re-ranker is non-commercial (see above).
 
 ---
 

@@ -1,0 +1,4 @@
+# The basic tool (BM25) needs only the Python standard library.
+# These two are optional:
+fastembed   # semantic search, hybrid search and re-ranking
+pypdf       # reading PDF files

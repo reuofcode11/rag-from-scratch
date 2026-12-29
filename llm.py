@@ -75,8 +75,15 @@ def extractive_answer(question, hits, n=2):
             overlap = len(query_terms & set(tokenize(sentence)))
             if overlap:
                 candidates.append((overlap, sentence.strip().lstrip("# ")))
-    best = sorted(candidates, key=lambda c: -c[0])[:n]
-    return " ".join(sentence for _, sentence in best) or hits[0][0].text[:300]
+    # Neighbouring chunks overlap, so a sentence can come back twice or cut off.
+    unique = []
+    for overlap, sentence in candidates:
+        core = sentence.rstrip(".!?؟")
+        cut_off = any(core != other.rstrip(".!?؟") and core in other for _, other in candidates)
+        if not cut_off and all(sentence != kept for _, kept in unique):
+            unique.append((overlap, sentence))
+    best = [sentence for _, sentence in sorted(unique, key=lambda c: -c[0])[:n]]
+    return " ".join(best) or hits[0][0].text[:300]
 
 
 def answer_question(question, index, k=TOP_K):
