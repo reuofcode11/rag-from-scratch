@@ -2,7 +2,9 @@
 
 import contextlib
 import io
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import rag
@@ -146,6 +148,21 @@ class CommandLineTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as caught:
             rag.main(["eval", "--eval-file", "no_such_file.json"])
         self.assertIn("Cannot read evaluation file", str(caught.exception))
+
+    def test_wrongly_shaped_eval_file_gives_a_clear_message(self):
+        for content in ('{"a": 1}', '["text"]', '[{"question": "q"}]'):
+            with self.subTest(content=content), tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "bad.json"
+                path.write_text(content, encoding="utf-8")
+                with self.assertRaises(SystemExit) as caught:
+                    rag.main(["eval", "--eval-file", str(path)])
+                self.assertIn("must be a list of objects", str(caught.exception))
+
+    def test_chat_ends_cleanly_on_ctrl_d_or_ctrl_c(self):
+        for signal in (EOFError, KeyboardInterrupt):
+            with self.subTest(signal=signal.__name__), contextlib.redirect_stdout(io.StringIO()):
+                with mock.patch("builtins.input", side_effect=signal):
+                    self.assertEqual(rag.main(["chat"]), 0)
 
 
 if __name__ == "__main__":

@@ -1,10 +1,38 @@
 # Ask Your Files: a RAG system built from scratch
 
-Ask questions about your own documents and get answers **with sources**.
+Ask questions about your own documents, in Arabic or English, and get answers **with sources**.
 
-The core system uses only Python's standard library, with no required third-party dependencies. Two things are optional: `pypdf` for reading PDF files, and an LLM API key for generated answers.
+- BM25 keyword search written from scratch, with light Arabic normalization.
+- Semantic search, hybrid search and optional re-ranking, compared on a 60-question Arabic and English benchmark.
+- Success criteria written down before each experiment, and failed attempts kept in the [experiment log](benchmark/EXPERIMENTS.md).
+- The basic tool needs only Python's standard library. It works offline without an API key.
 
-The retrieval part (BM25 search) is written from scratch to show how RAG works under the hood, instead of hiding it behind a framework.
+## Results
+
+Development set, 30 questions, one correct passage per question:
+
+| Retriever | Recall@1 | Recall@3 | MRR@5 | Time per question |
+|---|---|---|---|---|
+| BM25 | 37% | 40% | 0.38 | under 1 ms |
+| Semantic | 50% | 83% | 0.66 | 12 ms |
+| Hybrid (RRF) | 30% | 57% | 0.46 | 12 ms |
+| `mix-abstain` | 60% | 87% | 0.75 | 15 ms |
+| `rerank` (optional) | 90% | 100% | 0.94 | 3.3 s |
+
+- Plain rank fusion was **worse** than semantic search alone, mostly when the question and the passage were in different languages. `mix-abstain` was designed to fix that.
+- **These numbers are optimistic:** the methods were chosen on this set. A separate set of 30 held-out questions has not been run yet.
+- Times are medians on a 2-core GitHub Codespace. Per-category results are in [benchmark/README.md](benchmark/README.md).
+
+## Quick start
+
+```bash
+git clone https://github.com/reuofcode11/rag-from-scratch.git
+cd rag-from-scratch
+python rag.py ask "What does RAG stand for?"
+
+pip install fastembed   # semantic, hybrid and re-ranking
+pip install pypdf       # PDF files
+```
 
 ## How it works
 
@@ -28,6 +56,7 @@ If no API key is set, the tool falls back to an **extractive answer** (the most 
 
 ```bash
 # Ask one question (uses the files in ./docs)
+# (--docs and --retriever go before the command)
 python rag.py ask "What does RAG stand for?"
 
 # Interactive mode
@@ -45,6 +74,9 @@ python rag.py --retriever hybrid ask "your question"
 python rag.py --retriever mix-abstain ask "your question"
 python rag.py compare --eval-file eval_paraphrase.json
 
+# Benchmark
+python benchmark.py run --retrievers bm25 semantic hybrid mix-abstain rerank
+
 # Optional re-ranking: most accurate on our questions, but slow (see below)
 python rag.py --retriever rerank ask "your question"
 python rag.py --retriever rerank compare --eval-file eval_paraphrase.json
@@ -59,9 +91,9 @@ Answer (extractive mode):
 Retrieval-Augmented Generation (RAG) is a technique that gives a language model access to external knowledge at answer time. RAG stands for Retrieval-Augmented Generation.
 
 Sources:
-  [1] rag_intro.txt (chunk 0, score 2.04)
-  [2] fine_tuning_vs_rag.md (chunk 0, score 1.76)
-  [3] fine_tuning_vs_rag.md (chunk 1, score 1.57)
+  [1] rag_intro.txt (chunk 0, score 2.2)
+  [2] fine_tuning_vs_rag.md (chunk 0, score 1.88)
+  [3] fine_tuning_vs_rag.md (chunk 1, score 1.69)
 ```
 
 With a PDF, citations include the page:
@@ -88,11 +120,23 @@ The output header shows `llm mode` or `extractive mode` so you always know which
 If the call fails you get a clear message (for example `HTTP 404: the model name is not valid`) and the tool falls back to the extractive answer.
 To use another provider, change only `call_llm()` in `llm.py`.
 
+## Re-ranking (optional)
+
+`--retriever rerank` takes the 10 best chunks of `mix-abstain` and re-orders them with a cross-encoder, which reads the question and a chunk together.
+
+It is not the default, for three reasons:
+
+- **Speed:** a median of about 3.3 seconds per question on a 2-core machine, against about 16 ms for the search before it.
+- **Size:** the model is a download of more than 1 GB.
+- **Licence:** `jina-reranker-v2-base-multilingual` is CC-BY-NC-4.0, so it may not be used commercially.
+
+Details are in [benchmark/EXPERIMENTS.md](benchmark/EXPERIMENTS.md).
+
 ## Arabic support
 
 Tokenization removes diacritics, unifies alef/yaa forms and strips common prefixes (`ال`, `بال`, `وال`, `لل`...), so `الاسترجاع` and `بالاسترجاع` both match `استرجاع`. The repository includes Arabic sample documents and Arabic questions in the evaluation sets. This is light normalization, not a full Arabic stemmer.
 
-## Evaluation
+## Older question sets
 
 RAG systems should be measured, not trusted by feel. `python rag.py eval` runs the questions in an evaluation file and reports:
 
@@ -108,7 +152,7 @@ Each item looks like:
 {"question": "...", "expected_source": "file.txt", "expected_text": "a phrase from the right chunk", "keywords": ["..."]}
 ```
 
-### Results
+### Keyword search (BM25)
 
 | Set | Questions | File hit rate @3 | File MRR | Chunk hit rate @3 |
 |---|---|---|---|---|
@@ -121,44 +165,31 @@ The easy set only proves the pipeline works. The hard set shows the real limits 
 - **"Which technique should I pick to teach my model a writing style?"** finds the right file, but only at rank 3.
 - Paraphrases that still share some words ("How do I stop a model inventing facts?") work, but rank lower.
 
-## Comparing retrievers
+### Comparing retrievers
 
-`python rag.py compare --eval-file <file>` runs BM25, semantic search and two hybrid methods on the same questions. The newer `mix-abstain` method and its results are described in [benchmark/README.md](benchmark/README.md). Results at k=3, using `paraphrase-multilingual-MiniLM-L12-v2`:
+`python rag.py compare --eval-file <file>` runs BM25, semantic search and two hybrid methods on the same questions. `rerank` is only included when asked for (see above). Results at k=3, using `paraphrase-multilingual-MiniLM-L12-v2`:
 
 | Question set | Retriever | File hit | File MRR | Chunk hit | Chunk MRR |
 |---|---|---|---|---|---|
 | `eval_set.json` (14 direct questions) | BM25 | 100% | 1.00 | 100% | 1.00 |
 | | Semantic | 100% | 0.92 | 93% | 0.82 |
 | | Hybrid | 100% | 1.00 | 100% | 0.93 |
+| | `mix-abstain` | 100% | 0.93 | 100% | 0.89 |
 | `eval_hard.json` (6 paraphrases) | BM25 | 83% | 0.64 | 83% | 0.56 |
 | | Semantic | 67% | 0.56 | 50% | 0.50 |
 | | Hybrid | 83% | 0.64 | 83% | 0.64 |
+| | `mix-abstain` | 67% | 0.58 | 67% | 0.58 |
 | `eval_paraphrase.json` (10 paraphrases, 5 Arabic-to-English) | BM25 | 67% | 0.63 | 60% | 0.57 |
 | | Semantic | 87% | 0.73 | 73% | 0.53 |
 | | Hybrid | 80% | 0.68 | 67% | 0.50 |
+| | `mix-abstain` | 93% | 0.79 | 87% | 0.61 |
 
 What this shows:
 
 - **No retriever wins everywhere.** BM25 is best on direct questions; semantic search is best at finding the right passage across languages.
 - **Hybrid is not automatically better.** For an Arabic question about an English document, BM25 returns unrelated Arabic chunks that share common words. RRF then rewards those chunks for appearing in both rankings, which pushes the correct English chunk down.
+- **`mix-abstain` is not better everywhere either.** It has the best file and chunk results on `eval_paraphrase.json`, but it is behind BM25 and plain hybrid on the 6 questions of `eval_hard.json`.
 - **These sets are small** (one question is 7 to 17 points), so small differences are not conclusive. The cross-language questions were written to target a known weakness of keyword search.
-
-## Re-ranking (optional)
-
-`--retriever rerank` takes the 10 best chunks of `mix-abstain` and re-orders them with a cross-encoder, which reads the question and a chunk together.
-
-| MRR@5 | mix-abstain | rerank |
-|---|---|---|
-| Development set (30 questions) | 0.75 | 0.94 |
-| Older questions (35) | 0.74 | 0.80 |
-
-It is not the default, for three reasons:
-
-- **Speed:** a median of about 3.3 seconds per question on a 2-core machine, against about 16 ms for the search before it.
-- **Size:** the model is a download of more than 1 GB.
-- **Licence:** `jina-reranker-v2-base-multilingual` is CC-BY-NC-4.0, so it may not be used commercially.
-
-The held-out test has not been run yet. Details are in [benchmark/EXPERIMENTS.md](benchmark/EXPERIMENTS.md).
 
 ## Tests
 
@@ -166,17 +197,7 @@ The held-out test has not been run yet. Details are in [benchmark/EXPERIMENTS.md
 python -m unittest -v
 ```
 
-The test suite currently includes 50 passing tests covering keyword, semantic and hybrid retrieval, re-ranking (with a fake model), document loading, PDF page numbers (skipped automatically if `pypdf` is missing), Arabic text normalization, error handling, the LLM call (with a mocked API response), and evaluation metrics.
-
-## Technologies
-
-- Python (standard library)
-- BM25 information retrieval (implemented from scratch)
-- Retrieval-Augmented Generation (RAG)
-- Anthropic Messages API (tested with a live key)
-- `pypdf` (optional, for PDF files)
-- Unit testing with `unittest`
-- Arabic text normalization
+57 tests cover search, fusion, re-ranking, document loading, Arabic normalization, the metrics, the benchmark command and error handling. They use fake models and a mocked API, so no download or key is needed. GitHub Actions runs them on every push.
 
 ## Project structure
 
@@ -191,9 +212,12 @@ hybrid.py             # rank fusion: plain RRF and the abstaining variant
 rerank.py             # optional second pass with a cross-encoder
 llm.py                # prompt, LLM call and extractive fallback
 evaluation.py         # retrieval metrics
+benchmark.py          # benchmark runner
+benchmark/            # documents, questions, results and experiment log
 utils.py              # small helpers
 test_rag.py           # unit tests
-test_hybrid.py        # tests for semantic and hybrid search
+test_hybrid.py        # tests for semantic, hybrid search and re-ranking
+test_benchmark.py     # tests for the benchmark
 eval_set.json         # easy evaluation set
 eval_hard.json        # paraphrased questions that expose weaknesses
 eval_paraphrase.json  # rephrased and Arabic-to-English questions
@@ -213,9 +237,10 @@ CHUNK_OVERLAP = 20
 TOP_K = 3
 ```
 
-## Known limitations and next steps
+## Known limitations
 
-- BM25 matches **words**, not meaning. Semantic and hybrid search help, but see the comparison above: `mix-abstain` did better on the development set, and still has to be confirmed on the held-out test.
+- The benchmark is small (24 short documents, 30 questions per set), so it says little about large real collections.
+- The development questions were drafted with AI help, and several methods were tried on them, so part of the gain may be luck.
 - The embedding model reads at most 128 tokens, so the end of some long Arabic chunks is not seen.
 - No English stemming, so "hallucination" and "hallucinations" are different terms.
 - PDF support was tested on a small generated PDF. Scanned PDFs need OCR, which is not included.

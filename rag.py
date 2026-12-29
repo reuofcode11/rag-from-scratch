@@ -89,9 +89,17 @@ def positive_int(text):
 def load_eval_items(path):
     """Read an evaluation file, with a clear message instead of a traceback."""
     try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
+        items = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         raise SystemExit(f"Cannot read evaluation file '{path}': {error}") from None
+    required = ("question", "expected_source")
+    if not isinstance(items, list) or not all(
+        isinstance(item, dict) and all(isinstance(item.get(key), str) for key in required)
+        for item in items
+    ):
+        raise SystemExit(f"Evaluation file '{path}' must be a list of objects, "
+                         "each with 'question' and 'expected_source' text.")
+    return items
 
 
 def main(argv=None):
@@ -124,7 +132,11 @@ def main(argv=None):
     elif args.command == "chat":
         print("Ask a question (empty line to quit).")
         while True:
-            question = input("\n> ").strip()
+            try:
+                question = input("\n> ").strip()
+            except (EOFError, KeyboardInterrupt):  # Ctrl+D or Ctrl+C
+                print()
+                break
             if not question:
                 break
             print_answer(answer_question(question, index, args.k))
