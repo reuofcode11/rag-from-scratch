@@ -51,3 +51,22 @@ when it has no evidence. Recall@3 / MRR@5:
 These numbers are optimistic: the method was chosen on this set. The held-out
 test has not been run yet. All attempts, including the failed ones, are in
 [EXPERIMENTS.md](EXPERIMENTS.md).
+
+## Stage 4 results (development set)
+
+`rerank` re-orders the 10 best chunks of `mix-abstain` with a cross-encoder.
+Recall@3 / MRR@5:
+
+| group (n) | mix-abstain | rerank |
+|---|---|---|
+| all (30) | 87% / 0.75 | 100% / 0.94 |
+| direct (8) | 100% / 1.00 | 100% / 1.00 |
+| paraphrase (8) | 75% / 0.53 | 100% / 0.85 |
+| ar_to_en (7) | 71% / 0.54 | 100% / 0.93 |
+| en_to_ar (7) | 100% / 0.93 | 100% / 1.00 |
+
+The price is about 3.3 seconds per question on a 2-core machine. To reproduce:
+
+```bash
+python benchmark.py run --retrievers bm25 semantic hybrid mix-abstain rerank
+```

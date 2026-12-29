@@ -44,6 +44,10 @@ python rag.py eval --eval-file eval_hard.json
 python rag.py --retriever hybrid ask "your question"
 python rag.py --retriever mix-abstain ask "your question"
 python rag.py compare --eval-file eval_paraphrase.json
+
+# Optional re-ranking: most accurate on our questions, but slow (see below)
+python rag.py --retriever rerank ask "your question"
+python rag.py --retriever rerank compare --eval-file eval_paraphrase.json
 ```
 
 ### Example output (real run, extractive mode)
@@ -139,13 +143,30 @@ What this shows:
 - **Hybrid is not automatically better.** For an Arabic question about an English document, BM25 returns unrelated Arabic chunks that share common words. RRF then rewards those chunks for appearing in both rankings, which pushes the correct English chunk down.
 - **These sets are small** (one question is 7 to 17 points), so small differences are not conclusive. The cross-language questions were written to target a known weakness of keyword search.
 
+## Re-ranking (optional)
+
+`--retriever rerank` takes the 10 best chunks of `mix-abstain` and re-orders them with a cross-encoder, which reads the question and a chunk together.
+
+| MRR@5 | mix-abstain | rerank |
+|---|---|---|
+| Development set (30 questions) | 0.75 | 0.94 |
+| Older questions (35) | 0.74 | 0.80 |
+
+It is not the default, for three reasons:
+
+- **Speed:** a median of about 3.3 seconds per question on a 2-core machine, against about 16 ms for the search before it.
+- **Size:** the model is a download of more than 1 GB.
+- **Licence:** `jina-reranker-v2-base-multilingual` is CC-BY-NC-4.0, so it may not be used commercially.
+
+The held-out test has not been run yet. Details are in [benchmark/EXPERIMENTS.md](benchmark/EXPERIMENTS.md).
+
 ## Tests
 
 ```bash
 python -m unittest -v
 ```
 
-The test suite currently includes 43 passing tests covering keyword, semantic and hybrid retrieval, document loading, PDF page numbers (skipped automatically if `pypdf` is missing), Arabic text normalization, error handling, the LLM call (with a mocked API response), and evaluation metrics.
+The test suite currently includes 50 passing tests covering keyword, semantic and hybrid retrieval, re-ranking (with a fake model), document loading, PDF page numbers (skipped automatically if `pypdf` is missing), Arabic text normalization, error handling, the LLM call (with a mocked API response), and evaluation metrics.
 
 ## Technologies
 
@@ -167,6 +188,7 @@ loader.py             # reading files and chunking
 bm25.py               # BM25 index and search
 semantic.py           # search by meaning (embeddings)
 hybrid.py             # rank fusion: plain RRF and the abstaining variant
+rerank.py             # optional second pass with a cross-encoder
 llm.py                # prompt, LLM call and extractive fallback
 evaluation.py         # retrieval metrics
 utils.py              # small helpers
@@ -198,7 +220,7 @@ TOP_K = 3
 - No English stemming, so "hallucination" and "hallucinations" are different terms.
 - PDF support was tested on a small generated PDF. Scanned PDFs need OCR, which is not included.
 - The index is rebuilt on every run. Fine for small folders; for large ones, save it to disk.
-- Ideas: re-ranking, a small web interface, and measuring answer quality (not only retrieval) with an LLM judge.
+- Ideas: a small web interface, and measuring answer quality (not only retrieval) with an LLM judge.
 
 ---
 

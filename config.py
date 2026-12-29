@@ -8,6 +8,10 @@ API_URL = "https://api.anthropic.com/v1/messages"
 API_VERSION = "2023-06-01"
 DEFAULT_MODEL = "claude-sonnet-5-5"  # override with the RAG_MODEL environment variable
 
+# Re-ranking (optional). The model's licence is CC-BY-NC-4.0: non-commercial use only.
+RERANK_MODEL = "jinaai/jina-reranker-v2-base-multilingual"
+RERANK_CANDIDATES = 10  # how many first-stage chunks the re-ranker reads
+
 # Semantic and hybrid search
 EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 RRF_K = 60  # a common default for Reciprocal Rank Fusion

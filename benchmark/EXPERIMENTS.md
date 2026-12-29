@@ -50,3 +50,41 @@ here tests rare names or codes, so that benefit is not measured.
 Eight methods were tried on 30 questions, so part of the gain may be luck. The
 development questions were drafted with AI help. Only the held-out test, run once,
 can show whether the improvement holds.
+
+# Stage 4 experiment log: re-ranking
+
+Model: `jinaai/jina-reranker-v2-base-multilingual` (CC-BY-NC-4.0, non-commercial).
+It was not trained or tuned on anything here. The held-out test was not used.
+
+## Success criteria
+
+Written before the run:
+
+1. Overall MRR@5 higher than `mix-abstain`.
+2. Recall@3 not below `mix-abstain` in any category.
+3. Not worse than `mix-abstain` on the older questions.
+
+The number of candidates (10) was also fixed before the run, and no other value
+was tried.
+
+## Attempts
+
+Numbers are Recall@1 / Recall@3 / MRR@5.
+
+| method | dev (30) | older (35) | passed |
+|---|---|---|---|
+| mix-abstain (baseline) | 0.60 / 0.87 / 0.75 | 0.57 / 0.89 / 0.74 | baseline |
+| rerank (chosen) | 0.90 / 1.00 / 0.94 | 0.69 / 0.91 / 0.80 | yes |
+| rerank fused with mix-abstain ranks (RRF) | 0.73 / 0.93 / 0.84 | 0.60 / 0.91 / 0.75 | yes |
+
+Fusing with the old ranking gave up much of the gain, so the model's order is used
+alone. On the development set no question was ranked lower than before.
+
+## Cost and limits
+
+- Median time per question on a 2-core Codespace: about 16 ms for the search and
+  3.2 to 3.4 s for re-ranking 10 chunks.
+- The gain on the older questions (+0.06 MRR) is much smaller than on the
+  development set (+0.19). Expect the held-out test to be lower than dev.
+- A chunk that is not among the 10 candidates cannot be recovered.
+- `rerank` is optional and not the default, because of its speed, size and licence.

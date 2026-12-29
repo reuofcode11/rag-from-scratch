@@ -7,6 +7,7 @@ from unittest import mock
 
 import rag
 from hybrid import AbstainHybridIndex, HybridIndex
+from rerank import RerankIndex, load_reranker
 from semantic import SemanticIndex, SentenceSemanticIndex
 
 # The fake model knows two "meanings", written in English or Arabic.
@@ -74,11 +75,64 @@ class AbstainHybridTests(unittest.TestCase):
         self.assertEqual([c.source for c, _ in index.search("zzz")], ["food.txt", "cars.txt"])
 
 
+class RerankTests(unittest.TestCase):
+    def setUp(self):
+        self.chunks = [rag.Chunk(name, 0, name) for name in "abc"]
+
+    def names(self, index, k=3):
+        return [chunk.source for chunk, _ in index.search("q", k)]
+
+    def test_orders_candidates_by_model_score(self):
+        scores = {"a": -2.0, "b": 0.5, "c": 3.0}
+        index = RerankIndex(FixedIndex(self.chunks), lambda q, texts: [scores[t] for t in texts])
+        self.assertEqual(self.names(index), ["c", "b", "a"])
+
+    def test_model_only_reads_the_candidates(self):
+        seen = []
+
+        def score(query, texts):
+            seen.extend(texts)
+            return [1.0 if t == "c" else 0.0 for t in texts]
+
+        index = RerankIndex(FixedIndex(self.chunks), score, candidates=2)
+        self.assertEqual(self.names(index, k=1), ["a"])
+        self.assertEqual(seen, ["a", "b"])
+
+    def test_equal_scores_keep_the_first_order(self):
+        index = RerankIndex(FixedIndex(self.chunks), lambda q, texts: [1.0] * len(texts))
+        self.assertEqual(self.names(index), ["a", "b", "c"])
+
+    def test_k_larger_than_candidates(self):
+        index = RerankIndex(FixedIndex(self.chunks), lambda q, texts: [0.0] * len(texts), candidates=1)
+        self.assertEqual(len(index.search("q", 3)), 3)
+
+    def test_no_candidates_means_no_model_call(self):
+        index = RerankIndex(FixedIndex([]), mock.Mock(side_effect=AssertionError))
+        self.assertEqual(index.search("q"), [])
+
+    def test_missing_fastembed_gives_a_clear_message(self):
+        with mock.patch.dict("sys.modules", {"fastembed.rerank.cross_encoder": None}):
+            with self.assertRaises(SystemExit) as caught:
+                load_reranker()
+        self.assertIn("pip install fastembed", str(caught.exception))
+
+
 class CommandLineTests(unittest.TestCase):
     def test_compare_prints_every_retriever(self):
         output = io.StringIO()
         with mock.patch("rag.load_embedder", return_value=fake_embed), contextlib.redirect_stdout(output):
-            rag.main(["compare"])
+            with mock.patch("rag.load_reranker", side_effect=AssertionError("not asked for")):
+                rag.main(["compare"])
+        for name in rag.COMPARED:
+            self.assertIn(name, output.getvalue())
+        self.assertNotIn("rerank", output.getvalue())
+
+    def test_compare_includes_rerank_when_asked(self):
+        output = io.StringIO()
+        scorer = lambda query, texts: [0.0] * len(texts)
+        with mock.patch("rag.load_embedder", return_value=fake_embed), contextlib.redirect_stdout(output):
+            with mock.patch("rag.load_reranker", return_value=scorer):
+                rag.main(["--retriever", "rerank", "compare"])
         for name in rag.RETRIEVERS:
             self.assertIn(name, output.getvalue())
 

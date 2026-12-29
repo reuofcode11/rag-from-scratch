@@ -28,11 +28,14 @@ from evaluation import evaluate, render_eval
 from hybrid import AbstainHybridIndex, HybridIndex
 from llm import answer_question, build_prompt
 from loader import Chunk, build_chunks, chunk_text, describe, load_documents
+from rerank import RerankIndex, load_reranker
 from semantic import SemanticIndex, SentenceSemanticIndex, load_embedder
 from tokenizer import tokenize
 
 HERE = Path(__file__).resolve().parent
-RETRIEVERS = ("bm25", "semantic", "hybrid", "mix-abstain")
+RETRIEVERS = ("bm25", "semantic", "hybrid", "mix-abstain", "rerank")
+# "compare" skips "rerank" unless asked for: its model is a download of more than 1 GB.
+COMPARED = RETRIEVERS[:-1]
 
 # Names that other code (and the tests) can use through `import rag`.
 __all__ = [
@@ -51,15 +54,17 @@ def print_answer(result):
 
 
 def build_retrievers(keyword_index, names):
-    """Return {name: index}. The embedding model is loaded only if a retriever needs it."""
+    """Return {name: index}. Models are loaded only if a retriever needs them."""
     indexes = {"bm25": keyword_index}
     if any(name != "bm25" for name in names):
         embed = load_embedder()
         indexes["semantic"] = SemanticIndex(keyword_index.chunks, embed)
         indexes["hybrid"] = HybridIndex([keyword_index, indexes["semantic"]])
-        if "mix-abstain" in names:
+        if "mix-abstain" in names or "rerank" in names:
             mixed = SentenceSemanticIndex(keyword_index.chunks, embed)
             indexes["mix-abstain"] = AbstainHybridIndex(keyword_index, mixed)
+        if "rerank" in names:
+            indexes["rerank"] = RerankIndex(indexes["mix-abstain"], load_reranker())
     return {name: indexes[name] for name in names}
 
 
@@ -103,11 +108,14 @@ def main(argv=None):
     ev = sub.add_parser("eval", help="Evaluate retrieval quality")
     ev.add_argument("--eval-file", default=str(HERE / "eval_set.json"))
 
-    cmp_parser = sub.add_parser("compare", help="Compare all retrievers on an evaluation file")
+    cmp_parser = sub.add_parser("compare", help="Compare retrievers on an evaluation file")
     cmp_parser.add_argument("--eval-file", default=str(HERE / "eval_set.json"))
 
     args = parser.parse_args(argv)
-    names = RETRIEVERS if args.command == "compare" else (args.retriever,)
+    if args.command == "compare":
+        names = RETRIEVERS if args.retriever == "rerank" else COMPARED
+    else:
+        names = (args.retriever,)
     indexes = build_retrievers(load_index(args.docs), names)
     index = indexes[names[0]]
 
