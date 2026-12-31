@@ -46,6 +46,8 @@ __all__ = [
 
 def print_answer(result):
     print(f"\nAnswer ({result['mode']} mode):\n{result['answer']}")
+    if result["mode"] == "llm" and not result["sources"]:
+        print("\nThe model did not cite a source.")
     if result["sources"]:
         print("\nSources:")
         for s in result["sources"]:

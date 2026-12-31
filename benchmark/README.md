@@ -1,6 +1,6 @@
 # Benchmark
 
-Run `python benchmark.py run --retrievers bm25 semantic hybrid mix-abstain rerank`. It uses the development set unless you add `--split test`.
+Run `python benchmark.py run --retrievers bm25 semantic hybrid mix-abstain rerank`. It uses the development set unless you add `--split test`. The published result files are not replaced: add `--output my_results.json` to save your own run.
 
 - `docs/`: 24 short documents in English and Arabic on separate topics. The 16 new ones were drafted with AI help for this benchmark.
 - `dev.json`: 30 questions for development and tuning, drafted with AI help by the same assistant that helps design the retrievers, so treat its results as optimistic.

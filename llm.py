@@ -95,8 +95,11 @@ def not_found_message(question):
 
 def cited_numbers(answer):
     """The passage numbers an answer cites, such as [1] or [1, 3]."""
-    groups = re.findall(r"\[([\d\s,،]+)\]", answer)
-    return {int(n) for group in groups for n in re.findall(r"\d+", group)}
+    numbers = set()
+    for group in re.findall(r"\[([\d\s,،\-–]+)\]", answer):
+        for first, last in re.findall(r"(\d+)(?:\s*[-–]\s*(\d+))?", group):
+            numbers.update(range(int(first), min(int(last or first), 1000) + 1))
+    return numbers
 
 
 def answer_question(question, index, k=TOP_K):

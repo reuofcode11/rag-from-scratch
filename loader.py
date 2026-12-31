@@ -42,16 +42,36 @@ def read_pdf(path):
         return []
 
 
+def unmarked_utf16(data):
+    """Return "utf-16-le" or "utf-16-be" for UTF-16 without a byte order mark, else None.
+
+    Spaces, digits and newlines give such a file many zero bytes, all on the same
+    side of their pairs. A stray zero byte or two in another encoding does not.
+    """
+    zeros = [i % 2 for i, byte in enumerate(data) if byte == 0]
+    if len(data) % 2 or len(zeros) < 2 or len(zeros) * 50 < len(data):
+        return None
+    odd = sum(zeros) / len(zeros)
+    if odd >= 0.9:
+        return "utf-16-le"
+    return "utf-16-be" if odd <= 0.1 else None
+
+
 def read_text_file(path, name):
     """Decode a text file without silently dropping characters."""
     data = path.read_bytes()
     if data.startswith((b"\xff\xfe", b"\xfe\xff")):
         return data.decode("utf-16", errors="replace")
+    encoding = unmarked_utf16(data)
+    if encoding:
+        warn(f"{name} looks like UTF-16 without a marker. Check the result.")
+        return data.decode(encoding, errors="replace")
     text = data.decode("utf-8-sig", errors="replace")
     bad = text.count("\ufffd")
     if not bad:
         return text
-    if bad > len(text) / 100:  # not UTF-8 at all: the usual older Arabic Windows encoding
+    good = sum(ord(char) > 127 for char in text) - bad
+    if bad > good:  # most non-English characters failed: the usual older Arabic Windows encoding
         warn(f"{name} is not UTF-8; reading it as Windows-1256. Check the result.")
         return data.decode("cp1256", errors="replace")
     warn(f"{name} has {bad} unreadable characters.")

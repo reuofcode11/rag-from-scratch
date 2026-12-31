@@ -7,7 +7,8 @@ from unittest import mock
 
 import benchmark
 from llm import answer_question
-from loader import Chunk, load_documents
+from loader import Chunk, load_documents, read_text_file
+from rag import print_answer
 
 ARABIC = "سياسة الإجازة المرضية 30 يوم"
 
@@ -32,6 +33,31 @@ class EncodingTest(unittest.TestCase):
                     self.assertEqual(load_documents(folder)["a.txt"][0][1], ARABIC)
 
 
+    def read(self, data):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "a.txt")
+            path.write_bytes(data)
+            with mock.patch("loader.warn"):
+                return read_text_file(path, "a.txt")
+
+    def test_one_bad_byte_does_not_ruin_a_utf8_file(self):
+        self.assertIn(ARABIC, self.read(ARABIC.encode() + b"\xff"))
+
+    def test_old_arabic_line_in_a_long_english_file_is_kept(self):
+        data = b"Plain English text. " * 200 + ARABIC.encode("cp1256")
+        self.assertIn(ARABIC, self.read(data))
+
+    def test_utf16_without_a_marker(self):
+        for encoding in ("utf-16-le", "utf-16-be"):
+            with self.subTest(encoding=encoding):
+                self.assertEqual(self.read(ARABIC.encode(encoding)), ARABIC)
+
+    def test_stray_zero_byte_is_not_utf16(self):
+        for text in (ARABIC, "Sick leave is 30 days."):
+            with self.subTest(text=text):
+                self.assertIn(text, self.read(text.encode() + b"\x00"))
+
+
 class SourcesTest(unittest.TestCase):
     def ask(self, llm_reply):
         with mock.patch("llm.call_llm", return_value=llm_reply):
@@ -40,6 +66,16 @@ class SourcesTest(unittest.TestCase):
     def test_only_cited_sources_keep_their_numbers(self):
         self.assertEqual([(s["number"], s["source"]) for s in self.ask("Yes [2].")], [(2, "b.txt")])
         self.assertEqual(len(self.ask("Both [1, 2].")), 2)
+
+    def test_cited_range(self):
+        self.assertEqual(len(self.ask("All of it [1-2].")), 2)
+
+    def test_answer_without_citations_says_so(self):
+        with mock.patch("llm.call_llm", return_value="Yes."):
+            result = answer_question("alpha?", Index(HITS))
+        with mock.patch("builtins.print") as printed:
+            print_answer(result)
+        self.assertIn("did not cite", " ".join(str(c.args) for c in printed.call_args_list))
 
     def test_answer_without_citations_lists_no_sources(self):
         self.assertEqual(self.ask("I don't know."), [])
@@ -58,6 +94,18 @@ class HeldOutResultsTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             benchmark.main(["run", "--split", "test"])
         self.assertEqual((benchmark.BENCHMARK / "results_test.json").read_bytes(), saved)
+
+
+class PublishedDevResultsTest(unittest.TestCase):
+    def test_dev_results_change_only_when_asked(self):
+        published = benchmark.BENCHMARK / "results_dev.json"
+        saved = published.read_bytes()
+        with tempfile.TemporaryDirectory() as folder, mock.patch("builtins.print"):
+            output = Path(folder, "mine.json")
+            benchmark.main(["run"])
+            benchmark.main(["run", "--output", str(output)])
+            self.assertTrue(output.exists())
+        self.assertEqual(published.read_bytes(), saved)
 
 
 if __name__ == "__main__":

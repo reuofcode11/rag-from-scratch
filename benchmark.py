@@ -5,7 +5,8 @@
     python benchmark.py run --retrievers bm25 semantic hybrid
 
 `benchmark/dev.json` is for developing and tuning. `benchmark/test.json` is
-held out: run it once, at the end, with --split test.
+held out: it was run once, at the end, with --split test.
+Published results are never replaced by accident: save new ones with --output.
 """
 
 import argparse
@@ -94,6 +95,7 @@ def main(argv=None):
     parser.add_argument("command", choices=("check", "run"))
     parser.add_argument("--split", choices=("dev", "test"), default="dev")
     parser.add_argument("--retrievers", nargs="+", choices=RETRIEVERS, default=["bm25"])
+    parser.add_argument("--output", help="Where to save the results (replaces that file)")
     args = parser.parse_args(argv)
 
     keyword_index = load_index(BENCHMARK / "docs")
@@ -106,9 +108,11 @@ def main(argv=None):
               f"questions, {len(keyword_index.chunks)} chunks")
         return 0
 
-    output = BENCHMARK / f"results_{args.split}.json"
-    if args.split == "test" and output.exists():
-        raise SystemExit(f"{output.name} already exists: the held-out test is run once.")
+    published = BENCHMARK / f"results_{args.split}.json"
+    output = Path(args.output) if args.output else published
+    if args.split == "test" and output.resolve() == published.resolve() and published.exists():
+        raise SystemExit(f"{published.name} holds the published held-out run. "
+                         "To measure again, add --output my_results.json")
 
     items = load_split(args.split)
     if not items:
@@ -121,8 +125,11 @@ def main(argv=None):
         for group, m in results[name]["groups"].items():
             print(f"  {group:<11} {m['questions']:>3} {m['recall@1']:>5.0%} {m['recall@3']:>5.0%} "
                   f"{m['recall@5']:>5.0%} {m['mrr@5']:>5.2f} {m['ndcg@5']:>5.2f}")
-    output.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
-    print(f"\nSaved to {output.relative_to(BENCHMARK.parent)}")
+    if args.output or not published.exists():
+        output.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+        print(f"\nSaved to {output}")
+    else:
+        print(f"\nNot saved: {published.name} holds published results. Use --output to save.")
     return 0
 
 
