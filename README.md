@@ -62,7 +62,7 @@ documents ──► chunks ──► BM25 index ──► top-k chunks ──►
 5. **Generate**: asks an LLM to answer using only those chunks and to cite them like `[1]`. If the answer is not in the context, the model is told to say it doesn't know.
 6. **Evaluate**: measures retrieval quality on a set of test questions.
 
-If no API key is set, the tool falls back to an **extractive answer** (the most relevant sentences from the retrieved chunks), so it always works offline.
+If no API key is set, the tool falls back to an **extractive answer** (the most relevant sentences from the retrieved chunks), so it always works offline. With `bm25` the sentences are picked by shared words. With the other retrievers one is picked by words and one by meaning ([measurement](benchmark/EXPERIMENTS.md)).
 
 > **Status of the LLM integration:** the Anthropic Messages API call was tested end to end with a valid key and works (`llm mode`). Error handling was also tested: an invalid key reports `HTTP 401` and falls back to the extractive answer. The sample outputs and evaluation results below come from extractive mode, because retrieval quality is measured separately from answer generation.
 
@@ -213,7 +213,7 @@ What this shows:
 python -m unittest -v
 ```
 
-84 tests cover search, fusion, re-ranking, refusing, document loading, Arabic normalization, the metrics, the benchmark command and error handling. They use fake models and a mocked API, so no download or key is needed. GitHub Actions runs them on every push.
+85 tests cover search, fusion, re-ranking, refusing, document loading, Arabic normalization, the metrics, the benchmark command and error handling. They use fake models and a mocked API, so no download or key is needed. GitHub Actions runs them on every push.
 
 ## Project structure
 

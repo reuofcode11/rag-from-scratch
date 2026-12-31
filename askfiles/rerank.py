@@ -23,6 +23,7 @@ class RerankIndex:
 
     def __init__(self, first_stage, score, candidates=RERANK_CANDIDATES):
         self.first_stage = first_stage
+        self.embed = getattr(first_stage, "embed", None)
         self.score = score
         self.candidates = candidates
         self.chunks = first_stage.chunks

@@ -155,3 +155,26 @@ It passed with no margin.
   model, and was only tried on these documents.
 - Only `--retriever rerank` can refuse. The default BM25 search cannot.
 - `search()` is unchanged, so the published ranking results are unaffected.
+
+# Which sentences an extractive answer shows
+
+Retrieval found the right passage far more often than the answer showed the right
+sentence. Measured on the 30 development questions with `mix-abstain` (top 3), by
+`PYTHONPATH=. python3 measure_answers.py`. A hit means the answer contains the expected text.
+
+| method | direct | paraphrase | ar to en | en to ar | all |
+|---|---|---|---|---|---|
+| passage retrieved | 8/8 | 6/8 | 5/7 | 7/7 | 26/30 |
+| shared words (before) | 7/8 | 3/8 | 0/7 | 2/7 | 12/30 |
+| meaning, 1 sentence | 5/8 | 2/8 | 3/7 | 5/7 | 15/30 |
+| meaning, 2 sentences | 5/8 | 4/8 | 3/7 | 6/7 | 18/30 |
+| 1 by words + 1 by meaning | 7/8 | 3/8 | 3/7 | 5/7 | 18/30 |
+| rank fusion (RRF) | 6/8 | 4/8 | 2/7 | 4/7 | 16/30 |
+
+Criterion, set after the first three rows and before the combined methods ran:
+more than 18 in total and at least 7 direct. **No method met it.** "1 by words +
+1 by meaning" tied at 18 instead of passing it. It was adopted anyway, because it
+is the only method that gains across languages without losing a direct question.
+
+Limits: development questions only, several methods tried on them, no held-out run.
+Treat 18/30 as optimistic. Measured with `mix-abstain` only.

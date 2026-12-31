@@ -8,6 +8,7 @@ import urllib.request
 
 from .config import API_URL, API_VERSION, DEFAULT_MODEL, TOP_K
 from .loader import describe
+from .semantic import dot, normalize, split_sentences
 from .tokenizer import tokenize
 from .utils import warn
 
@@ -84,7 +85,17 @@ def opening_sentences(text, limit=300):
     return kept if len(kept) <= limit * 2 else kept[:limit].rsplit(" ", 1)[0] + "…"
 
 
-def extractive_answer(question, hits, n=2):
+def closest_in_meaning(question, hits, embed, n=3):
+    """The sentences whose vectors are closest to the question's, in any language."""
+    sentences = list(dict.fromkeys(
+        LINE_MARKER.sub("", sentence.strip())
+        for chunk, _ in hits for line in chunk.text.split("\n") for sentence in split_sentences(line)))
+    query = normalize(embed([question])[0])
+    scores = [dot(query, normalize(vector)) for vector in embed(sentences)]
+    return [sentences[i] for i in sorted(range(len(sentences)), key=lambda i: -scores[i])[:n]]
+
+
+def extractive_answer(question, hits, embed=None, n=2):
     """No-LLM fallback: return the sentences that share the most words with the question."""
     query_terms = set(tokenize(question))
     candidates = []
@@ -101,7 +112,12 @@ def extractive_answer(question, hits, n=2):
         if not cut_off and all(sentence != kept for _, kept in unique):
             unique.append((overlap, sentence))
     best = [sentence for _, sentence in sorted(unique, key=lambda c: -c[0])[:n]]
-    return "\n".join(best) or opening_sentences(hits[0][0].text)
+    if embed is None:
+        return "\n".join(best) or opening_sentences(hits[0][0].text)
+    # With an embedding model: the best sentence by words (if one shares a word),
+    # then the best by meaning. Words alone cannot cross languages.
+    picked = best[:1] + closest_in_meaning(question, hits, embed)
+    return "\n".join(list(dict.fromkeys(picked))[:n])
 
 
 def not_found_message(question):
@@ -141,7 +157,7 @@ def answer_question(question, index, k=TOP_K):
 
     llm_answer = call_llm(build_prompt(question, hits))
     mode = "llm" if llm_answer else "extractive"
-    answer = llm_answer or extractive_answer(question, hits)
+    answer = llm_answer or extractive_answer(question, hits, getattr(index, "embed", None))
     sources = [
         {"number": number, "source": c.source, "page": c.page, "chunk": c.position, "score": round(s, 2)}
         for number, (c, s) in enumerate(hits, start=1)

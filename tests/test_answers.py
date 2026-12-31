@@ -149,6 +149,13 @@ class ListTest(unittest.TestCase):
 
 
 class CrossLanguageAnswerTest(unittest.TestCase):
+    def test_meaning_finds_the_sentence_when_no_word_is_shared(self):
+        def embed(texts):
+            return [[1.0, 0.0] if "index" in t or "الفهرس" in t else [0.0, 1.0] for t in texts]
+
+        hits = [(Chunk("a.txt", 0, "Cats sleep a lot. A B-tree is an index."), 1.0)]
+        self.assertEqual(extractive_answer("وش نوع الفهرس؟", hits, embed, n=1), "A B-tree is an index.")
+
     def answer(self, text):
         return extractive_answer("وش نوع الفهرس؟", [(Chunk("a.txt", 0, text), 1.0)])
 

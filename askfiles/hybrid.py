@@ -13,6 +13,7 @@ class HybridIndex:
 
     def __init__(self, indexes, rrf_k=RRF_K):
         self.indexes = indexes
+        self.embed = next((i.embed for i in indexes if hasattr(i, "embed")), None)
         self.rrf_k = rrf_k
 
     def search(self, query, k=TOP_K):
@@ -40,6 +41,7 @@ class AbstainHybridIndex:
     def __init__(self, keyword_index, semantic_index, rrf_k=RRF_K):
         self.keyword = keyword_index
         self.semantic = semantic_index
+        self.embed = getattr(semantic_index, "embed", None)
         self.chunks = semantic_index.chunks
         self.rrf_k = rrf_k
 
