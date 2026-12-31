@@ -95,7 +95,7 @@ def main(argv=None):
     parser.add_argument("command", choices=("check", "run"))
     parser.add_argument("--split", choices=("dev", "test"), default="dev")
     parser.add_argument("--retrievers", nargs="+", choices=RETRIEVERS, default=["bm25"])
-    parser.add_argument("--output", help="Where to save the results (replaces that file)")
+    parser.add_argument("--output", help="Where to save the results (must be a new file)")
     args = parser.parse_args(argv)
 
     keyword_index = load_index(BENCHMARK / "docs")
@@ -110,6 +110,10 @@ def main(argv=None):
 
     published = BENCHMARK / f"results_{args.split}.json"
     output = Path(args.output) if args.output else published
+    if args.output and output.exists():
+        raise SystemExit(f"{output} already exists: choose a new file name.")
+    if not output.parent.is_dir():
+        raise SystemExit(f"Folder '{output.parent}' does not exist.")
     if args.split == "test" and output.resolve() == published.resolve() and published.exists():
         raise SystemExit(f"{published.name} holds the published held-out run. "
                          "To measure again, add --output my_results.json")

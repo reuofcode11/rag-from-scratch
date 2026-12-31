@@ -108,5 +108,16 @@ class PublishedDevResultsTest(unittest.TestCase):
         self.assertEqual(published.read_bytes(), saved)
 
 
+class OutputSafetyTest(unittest.TestCase):
+    def test_output_never_replaces_a_file_or_needs_a_missing_folder(self):
+        questions = benchmark.BENCHMARK / "dev.json"
+        saved = questions.read_bytes()
+        with tempfile.TemporaryDirectory() as folder, mock.patch("builtins.print"):
+            for output in (questions, Path(folder, "missing", "a.json")):
+                with self.subTest(output=output), self.assertRaises(SystemExit):
+                    benchmark.main(["run", "--output", str(output)])
+        self.assertEqual(questions.read_bytes(), saved)
+
+
 if __name__ == "__main__":
     unittest.main()
