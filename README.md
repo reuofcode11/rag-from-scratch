@@ -134,7 +134,7 @@ python rag.py ask "When should I use fine-tuning instead of RAG?"
 
 The output header shows `llm mode` or `extractive mode` so you always know which one ran.
 If the call fails you get a clear message (for example `HTTP 404: the model name is not valid`) and the tool falls back to the extractive answer.
-To use another provider, change only `call_llm()` in `llm.py`.
+To use another provider, change only `call_llm()` in `askfiles/llm.py`.
 
 ## Re-ranking (optional)
 
@@ -219,24 +219,21 @@ python -m unittest -v
 
 ```
 rag.py                # command line entry point
-config.py             # settings
-tokenizer.py          # tokenizing and Arabic normalization
-loader.py             # reading files and chunking
-bm25.py               # BM25 index and search
-semantic.py           # search by meaning (embeddings)
-hybrid.py             # rank fusion: plain RRF and the abstaining variant
-rerank.py             # optional second pass with a cross-encoder
-llm.py                # prompt, LLM call and extractive fallback
-evaluation.py         # retrieval metrics
 benchmark.py          # benchmark runner
-benchmark/            # documents, questions, results and experiment log
-utils.py              # small helpers
-test_rag.py           # unit tests
-test_hybrid.py        # tests for semantic, hybrid search and re-ranking
-test_benchmark.py     # tests for the benchmark
-test_refusal.py       # tests for refusing to answer
-test_answers.py       # tests for encodings, sources and saved results
 run_refusal.py        # measures refusing on dev and held-out questions
+askfiles/             # the library
+  config.py           # settings
+  tokenizer.py        # tokenizing and Arabic normalization
+  loader.py           # reading files and chunking
+  bm25.py             # BM25 index and search
+  semantic.py         # search by meaning (embeddings)
+  hybrid.py           # rank fusion: plain RRF and the abstaining variant
+  rerank.py           # optional second pass with a cross-encoder
+  llm.py              # prompt, LLM call and extractive fallback
+  evaluation.py       # retrieval metrics
+  utils.py            # small helpers
+tests/                # unit tests
+benchmark/            # documents, questions, results and experiment log
 eval_set.json         # easy evaluation set
 eval_hard.json        # paraphrased questions that expose weaknesses
 eval_paraphrase.json  # rephrased and Arabic-to-English questions
@@ -248,7 +245,7 @@ README.md
 
 ## Configuration
 
-Chunking and retrieval settings are constants in `config.py`:
+Chunking and retrieval settings are constants in `askfiles/config.py`:
 
 ```python
 CHUNK_WORDS = 80

@@ -1,7 +1,7 @@
 """Hybrid search: combine keyword ranking (BM25) with meaning ranking (embeddings)."""
 
-from config import RRF_K, TOP_K
-from tokenizer import tokenize
+from .config import RRF_K, TOP_K
+from .tokenizer import tokenize
 
 
 class HybridIndex:

@@ -3,7 +3,7 @@
 import math
 import re
 
-from config import EMBEDDING_MODEL, SENTENCE_WEIGHT, TOP_K
+from .config import EMBEDDING_MODEL, SENTENCE_WEIGHT, TOP_K
 
 SENTENCE_END = re.compile(r"(?<=[.!?؟])\s+")
 

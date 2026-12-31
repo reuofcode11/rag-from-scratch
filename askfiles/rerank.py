@@ -5,7 +5,7 @@ A cross-encoder reads the question and one chunk together, which is more accurat
 but too slow to run on every chunk, so it only sees the first stage's candidates.
 """
 
-from config import RERANK_CANDIDATES, RERANK_MIN_SCORE, RERANK_MODEL, TOP_K
+from .config import RERANK_CANDIDATES, RERANK_MIN_SCORE, RERANK_MODEL, TOP_K
 
 
 def load_reranker(model_name=RERANK_MODEL):

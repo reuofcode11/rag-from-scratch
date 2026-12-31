@@ -8,9 +8,9 @@ from pathlib import Path
 from unittest import mock
 
 import rag
-from hybrid import AbstainHybridIndex, HybridIndex
-from rerank import RerankIndex, load_reranker
-from semantic import SemanticIndex, SentenceSemanticIndex
+from askfiles.hybrid import AbstainHybridIndex, HybridIndex
+from askfiles.rerank import RerankIndex, load_reranker
+from askfiles.semantic import SemanticIndex, SentenceSemanticIndex
 
 # The fake model knows two "meanings", written in English or Arabic.
 CONCEPTS = [("car", "سيارة"), ("fruit", "تفاح")]

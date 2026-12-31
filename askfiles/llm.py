@@ -6,10 +6,10 @@ import re
 import urllib.error
 import urllib.request
 
-from config import API_URL, API_VERSION, DEFAULT_MODEL, TOP_K
-from loader import describe
-from tokenizer import tokenize
-from utils import warn
+from .config import API_URL, API_VERSION, DEFAULT_MODEL, TOP_K
+from .loader import describe
+from .tokenizer import tokenize
+from .utils import warn
 
 
 def build_prompt(question, hits):

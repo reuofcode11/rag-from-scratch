@@ -22,15 +22,15 @@ import json
 import sys
 from pathlib import Path
 
-from bm25 import BM25Index, load_index
-from config import TOP_K
-from evaluation import evaluate, render_eval
-from hybrid import AbstainHybridIndex, HybridIndex
-from llm import answer_question, build_prompt
-from loader import Chunk, build_chunks, chunk_text, describe, load_documents
-from rerank import RerankIndex, load_reranker
-from semantic import SemanticIndex, SentenceSemanticIndex, load_embedder
-from tokenizer import tokenize
+from askfiles.bm25 import BM25Index, load_index
+from askfiles.config import TOP_K
+from askfiles.evaluation import evaluate, render_eval
+from askfiles.hybrid import AbstainHybridIndex, HybridIndex
+from askfiles.llm import answer_question, build_prompt
+from askfiles.loader import Chunk, build_chunks, chunk_text, describe, load_documents
+from askfiles.rerank import RerankIndex, load_reranker
+from askfiles.semantic import SemanticIndex, SentenceSemanticIndex, load_embedder
+from askfiles.tokenizer import tokenize
 
 HERE = Path(__file__).resolve().parent
 RETRIEVERS = ("bm25", "semantic", "hybrid", "mix-abstain", "rerank")

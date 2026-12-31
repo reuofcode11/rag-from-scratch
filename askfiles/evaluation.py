@@ -1,6 +1,6 @@
 """Measure retrieval quality."""
 
-from config import TOP_K
+from .config import TOP_K
 
 
 def evaluate(index, items, k=TOP_K):

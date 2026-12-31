@@ -4,9 +4,9 @@ import math
 from collections import Counter
 from pathlib import Path
 
-from config import TOP_K
-from loader import build_chunks, load_documents
-from tokenizer import tokenize
+from .config import TOP_K
+from .loader import build_chunks, load_documents
+from .tokenizer import tokenize
 
 
 class BM25Index:

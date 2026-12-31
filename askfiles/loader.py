@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-from config import CHUNK_OVERLAP, CHUNK_WORDS
-from utils import warn
+from .config import CHUNK_OVERLAP, CHUNK_WORDS
+from .utils import warn
 
 
 @dataclass

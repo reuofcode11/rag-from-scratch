@@ -9,7 +9,7 @@ import sys
 
 from benchmark import BENCHMARK, load_split
 from rag import build_retrievers, load_index
-from rerank import RERANK_MIN_SCORE
+from askfiles.rerank import RERANK_MIN_SCORE
 
 OUTPUT = BENCHMARK / "results_refusal.json"
 

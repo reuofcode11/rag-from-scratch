@@ -6,10 +6,10 @@ from pathlib import Path
 from unittest import mock
 
 import benchmark
-from llm import answer_question, extractive_answer
-from loader import Chunk, chunk_text, load_documents, read_text_file
+from askfiles.llm import answer_question, extractive_answer
+from askfiles.loader import Chunk, chunk_text, load_documents, read_text_file
 from rag import print_answer
-from tokenizer import tokenize
+from askfiles.tokenizer import tokenize
 
 ARABIC = "سياسة الإجازة المرضية 30 يوم"
 
@@ -30,7 +30,7 @@ class EncodingTest(unittest.TestCase):
         for encoding in ("utf-8", "utf-8-sig", "utf-16", "cp1256"):
             with self.subTest(encoding=encoding), tempfile.TemporaryDirectory() as folder:
                 Path(folder, "a.txt").write_bytes(ARABIC.encode(encoding))
-                with mock.patch("loader.warn"):
+                with mock.patch("askfiles.loader.warn"):
                     self.assertEqual(load_documents(folder)["a.txt"][0][1], ARABIC)
 
 
@@ -38,7 +38,7 @@ class EncodingTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder, "a.txt")
             path.write_bytes(data)
-            with mock.patch("loader.warn"):
+            with mock.patch("askfiles.loader.warn"):
                 return read_text_file(path, "a.txt")
 
     def test_one_bad_byte_does_not_ruin_a_utf8_file(self):
@@ -61,7 +61,7 @@ class EncodingTest(unittest.TestCase):
 
 class SourcesTest(unittest.TestCase):
     def ask(self, llm_reply):
-        with mock.patch("llm.call_llm", return_value=llm_reply):
+        with mock.patch("askfiles.llm.call_llm", return_value=llm_reply):
             return answer_question("alpha beta?", Index(HITS))["sources"]
 
     def test_only_cited_sources_keep_their_numbers(self):
@@ -72,7 +72,7 @@ class SourcesTest(unittest.TestCase):
         self.assertEqual(len(self.ask("All of it [1-2].")), 2)
 
     def test_answer_without_citations_says_so(self):
-        with mock.patch("llm.call_llm", return_value="Yes."):
+        with mock.patch("askfiles.llm.call_llm", return_value="Yes."):
             result = answer_question("alpha?", Index(HITS))
         with mock.patch("builtins.print") as printed:
             print_answer(result)

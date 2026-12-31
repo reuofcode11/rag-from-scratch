@@ -8,9 +8,9 @@ from pathlib import Path
 from unittest import mock
 
 import rag
-from llm import extractive_answer
+from askfiles.llm import extractive_answer
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parent.parent  # the repository root
 DOCS = HERE / "docs"
 
 
@@ -182,7 +182,7 @@ class GenerationTests(unittest.TestCase):
         fake_response = mock.MagicMock()
         fake_response.__enter__.return_value = io.StringIO(fake_body)
         with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test-key"}), \
-                mock.patch("llm.urllib.request.urlopen", return_value=fake_response) as urlopen:
+                mock.patch("askfiles.llm.urllib.request.urlopen", return_value=fake_response) as urlopen:
             result = rag.answer_question("What does RAG stand for?", self.index)
         self.assertEqual(result["mode"], "llm")
         self.assertIn("[1]", result["answer"])

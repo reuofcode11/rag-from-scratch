@@ -4,9 +4,9 @@ import os
 import unittest
 from unittest import mock
 
-from llm import answer_question
-from loader import Chunk
-from rerank import RERANK_MIN_SCORE, RerankIndex
+from askfiles.llm import answer_question
+from askfiles.loader import Chunk
+from askfiles.rerank import RERANK_MIN_SCORE, RerankIndex
 
 CHUNK = Chunk("a.txt", 0, "Git stores history as commits.")
 
@@ -30,7 +30,7 @@ class RefusalTest(unittest.TestCase):
         self.assertTrue(result["sources"])
 
     def test_score_below_threshold_is_refused_without_sources(self):
-        with mock.patch("llm.call_llm") as call_llm:
+        with mock.patch("askfiles.llm.call_llm") as call_llm:
             result = answer_question("What does Git store?", rerank_index(RERANK_MIN_SCORE - 0.01))
         self.assertEqual((result["mode"], result["sources"]), ("none", []))
         call_llm.assert_not_called()
