@@ -70,6 +70,20 @@ def call_llm(prompt):
 LINE_MARKER = re.compile(r"^(#+|[-*•]|\d+[.)])\s+")
 
 
+def opening_sentences(text, limit=300):
+    """The first whole sentences of a passage, up to about `limit` characters.
+
+    Used when no sentence shares a word with the question, which is normal when
+    they are in different languages.
+    """
+    kept = ""
+    for sentence in re.split(r"(?<=[.!?؟])\s+|\n+", text):
+        if kept and len(kept) + len(sentence) >= limit:
+            break
+        kept = f"{kept} {sentence}".strip()
+    return kept if len(kept) <= limit * 2 else kept[:limit].rsplit(" ", 1)[0] + "…"
+
+
 def extractive_answer(question, hits, n=2):
     """No-LLM fallback: return the sentences that share the most words with the question."""
     query_terms = set(tokenize(question))
@@ -87,7 +101,7 @@ def extractive_answer(question, hits, n=2):
         if not cut_off and all(sentence != kept for _, kept in unique):
             unique.append((overlap, sentence))
     best = [sentence for _, sentence in sorted(unique, key=lambda c: -c[0])[:n]]
-    return "\n".join(best) or hits[0][0].text[:300]
+    return "\n".join(best) or opening_sentences(hits[0][0].text)
 
 
 def not_found_message(question):

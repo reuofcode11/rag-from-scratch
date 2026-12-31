@@ -146,5 +146,21 @@ class ListTest(unittest.TestCase):
         self.assertEqual(extractive_answer("sick report?", hits, n=1), "Sick leave needs a report")
 
 
+class CrossLanguageAnswerTest(unittest.TestCase):
+    def answer(self, text):
+        return extractive_answer("وش نوع الفهرس؟", [(Chunk("a.txt", 0, text), 1.0)])
+
+    def test_answer_ends_at_a_sentence(self):
+        text = "Most databases use a B-tree. " * 30
+        answer = self.answer(text)
+        self.assertLessEqual(len(answer), 300)
+        self.assertTrue(answer.endswith("B-tree."))
+
+    def test_text_without_punctuation_is_cut_between_words(self):
+        answer = self.answer("index " * 200)
+        self.assertLessEqual(len(answer), 301)
+        self.assertTrue(answer.endswith("index…"))
+
+
 if __name__ == "__main__":
     unittest.main()

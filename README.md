@@ -213,7 +213,7 @@ What this shows:
 python -m unittest -v
 ```
 
-82 tests cover search, fusion, re-ranking, refusing, document loading, Arabic normalization, the metrics, the benchmark command and error handling. They use fake models and a mocked API, so no download or key is needed. GitHub Actions runs them on every push.
+84 tests cover search, fusion, re-ranking, refusing, document loading, Arabic normalization, the metrics, the benchmark command and error handling. They use fake models and a mocked API, so no download or key is needed. GitHub Actions runs them on every push.
 
 ## Project structure
 
