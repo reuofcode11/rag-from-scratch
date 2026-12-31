@@ -107,3 +107,51 @@ alone. On the development set no question was ranked lower than before.
 - The lead of `mix-abstain` over semantic search shrank from +0.09 to +0.04.
 - `rerank` had lower Recall@3 than `mix-abstain` (one question). On the development
   set it had not ranked any question lower.
+
+# Stage 5 experiment log: refusing to answer
+
+The tool used to return an answer with sources even when the documents did not hold
+one. The goal: say "I couldn't find anything" instead.
+
+## Signals that were measured
+
+On the 30 development questions plus 10 questions with no answer in the documents
+(`unanswerable_dev.json`, 8 close to a document's topic and 2 far from all of them):
+
+| signal | result |
+|---|---|
+| cosine similarity of the best chunk | Overlaps heavily. Refusing 6 of 10 also refused at least 7 of 30 answerable questions. |
+| share of the question's words in the best BM25 chunk | No separation. |
+| re-ranker score of the best chunk | At -2.0: refused 6 of 10, and 2 of 30 answerable questions. |
+
+The rank fusion score was not used: it is computed from ranks, so the best chunk gets
+a similar score whether or not it is relevant.
+
+Similarity tells whether a chunk is about the same topic, not whether it holds the
+answer. "When was TCP first published?" scored high because a document describes TCP.
+
+## Success criteria
+
+Threshold fixed at -2.0 and criteria written before the held-out run: on 20 new
+questions (`refusal_test.json`), refuse at least 5 of the 10 unanswerable ones and at
+most 1 of the 10 answerable ones.
+
+## Held-out result
+
+31 December 2026, one run (`results_refusal.json`).
+
+| | refused |
+|---|---|
+| unanswerable | 5 of 10 |
+| answerable | 1 of 10 |
+
+It passed with no margin.
+
+## Limits
+
+- Half of the unanswerable questions still get an answer with sources.
+- 20 questions are very few: one question either way changes the verdict.
+- The threshold was chosen on the development questions, belongs to this re-ranking
+  model, and was only tried on these documents.
+- Only `--retriever rerank` can refuse. The default BM25 search cannot.
+- `search()` is unchanged, so the published ranking results are unaffected.

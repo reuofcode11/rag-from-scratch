@@ -5,7 +5,7 @@ A cross-encoder reads the question and one chunk together, which is more accurat
 but too slow to run on every chunk, so it only sees the first stage's candidates.
 """
 
-from config import RERANK_CANDIDATES, RERANK_MODEL, TOP_K
+from config import RERANK_CANDIDATES, RERANK_MIN_SCORE, RERANK_MODEL, TOP_K
 
 
 def load_reranker(model_name=RERANK_MODEL):
@@ -35,3 +35,10 @@ class RerankIndex:
         scored = zip(found, self.score(query, [chunk.text for chunk in found]))
         # sorted() is stable: equal scores keep the first stage's order.
         return sorted(scored, key=lambda pair: -pair[1])[:k]
+
+    def has_evidence(self, hits):
+        """Return True if the best hit scores high enough to answer from.
+
+        Kept out of search() so that the published benchmark rankings don't change.
+        """
+        return bool(hits) and bool(hits[0][1] >= RERANK_MIN_SCORE)

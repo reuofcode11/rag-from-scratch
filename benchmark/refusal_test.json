@@ -1,0 +1,132 @@
+[
+  {
+    "question": "ماذا يفعل البحث الخطي؟",
+    "answerable": true,
+    "expected_source": "ar_algorithms.txt",
+    "expected_text": "البحث الخطي يفحص العناصر واحداً بعد آخر",
+    "category": "direct",
+    "language": "ar"
+  },
+  {
+    "question": "ما الخطوات الأربع في التوليد المعزز بالاسترجاع؟",
+    "answerable": true,
+    "expected_source": "arabic_rag.txt",
+    "expected_text": "تتكون العملية من أربع خطوات",
+    "category": "direct",
+    "language": "ar"
+  },
+  {
+    "question": "مين يقرر إذا استخدام الفهرس أوفر من قراءة الجدول كامل؟",
+    "answerable": true,
+    "expected_source": "database_indexes.txt",
+    "expected_text": "The query planner decides whether using an index is cheaper",
+    "category": "ar_to_en",
+    "language": "ar"
+  },
+  {
+    "question": "وش العلامة اللي تبين إن النموذج بدأ يحفظ بدل ما يتعلم؟",
+    "answerable": true,
+    "expected_source": "overfitting.txt",
+    "expected_text": "The usual sign is a training error that keeps falling",
+    "category": "ar_to_en",
+    "language": "ar"
+  },
+  {
+    "question": "هل التغطية العالية تعني إن اختباراتي كويسة؟",
+    "answerable": true,
+    "expected_source": "software_testing.txt",
+    "expected_text": "High coverage shows which lines ran",
+    "category": "ar_to_en",
+    "language": "ar"
+  },
+  {
+    "question": "What is each token converted into?",
+    "answerable": true,
+    "expected_source": "transformers.txt",
+    "expected_text": "each token is converted into an embedding",
+    "category": "direct",
+    "language": "en"
+  },
+  {
+    "question": "How can I make saved results run out by themselves after a while?",
+    "answerable": true,
+    "expected_source": "caching.txt",
+    "expected_text": "A time to live gives every entry an expiry date",
+    "category": "paraphrase",
+    "language": "en"
+  },
+  {
+    "question": "How many points does a question earn if the right document comes third?",
+    "answerable": true,
+    "expected_source": "evaluation.txt",
+    "expected_text": "third gives 0.33",
+    "category": "paraphrase",
+    "language": "en"
+  },
+  {
+    "question": "Who looks after the operating system in infrastructure as a service?",
+    "answerable": true,
+    "expected_source": "ar_cloud.txt",
+    "expected_text": "في البنية كخدمة يدير العميل نظام التشغيل بنفسه",
+    "category": "en_to_ar",
+    "language": "en"
+  },
+  {
+    "question": "What is the hard part when both sides use the same key?",
+    "answerable": true,
+    "expected_source": "ar_encryption.txt",
+    "expected_text": "تبادل المفتاح بأمان صعب",
+    "category": "en_to_ar",
+    "language": "en"
+  },
+  {
+    "question": "كم طبقة في نموذج OSI؟",
+    "answerable": false,
+    "language": "ar"
+  },
+  {
+    "question": "ما التعقيد الزمني لخوارزمية الفرز الفقاعي؟",
+    "answerable": false,
+    "language": "ar"
+  },
+  {
+    "question": "كيف تعمل جدولة Round Robin في نظام التشغيل؟",
+    "answerable": false,
+    "language": "ar"
+  },
+  {
+    "question": "كم سعر تخزين غيغابايت واحد شهرياً في Amazon S3؟",
+    "answerable": false,
+    "language": "ar"
+  },
+  {
+    "question": "من كتب رواية البؤساء؟",
+    "answerable": false,
+    "language": "ar"
+  },
+  {
+    "question": "What does HTTP status code 503 mean?",
+    "answerable": false,
+    "language": "en"
+  },
+  {
+    "question": "Which Git command undoes the last commit?",
+    "answerable": false,
+    "language": "en"
+  },
+  {
+    "question": "What dropout rate is recommended for hidden layers?",
+    "answerable": false,
+    "language": "en"
+  },
+  {
+    "question": "What is the maximum fine under the GDPR?",
+    "answerable": false,
+    "language": "en"
+  },
+  {
+    "question": "What is the boiling point of water at sea level?",
+    "answerable": false,
+    "language": "en"
+  }
+]

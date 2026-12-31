@@ -89,7 +89,9 @@ def extractive_answer(question, hits, n=2):
 def answer_question(question, index, k=TOP_K):
     """Run retrieval + generation. Returns a dict with the answer, the mode and the sources."""
     hits = index.search(question, k)
-    if not hits:
+    # Only some indexes (the re-ranker) can judge whether their hits are good enough.
+    has_evidence = getattr(index, "has_evidence", None)
+    if not hits or (has_evidence is not None and not has_evidence(hits)):
         return {"answer": "I couldn't find anything relevant in your documents.", "mode": "none", "sources": []}
 
     llm_answer = call_llm(build_prompt(question, hits))

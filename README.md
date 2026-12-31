@@ -25,6 +25,10 @@ Held-out test: 30 questions written by the project author, run once on 30 Decemb
 - One question is about 3 points, so small differences are not conclusive.
 - Times are medians on a 2-core GitHub Codespace. Per-category results are in [benchmark/README.md](benchmark/README.md).
 
+## Saying "I don't know"
+
+With `--retriever rerank`, the tool refuses to answer when its best passage scores too low, instead of citing unrelated text. On 20 held-out questions it refused 5 of 10 that had no answer and wrongly refused 1 of 10 that had one. It met the criteria set beforehand with no margin, so it reduces wrong answers but does not stop them. Details: [Stage 5 log](benchmark/EXPERIMENTS.md).
+
 ## Quick start
 
 ```bash
@@ -198,7 +202,7 @@ What this shows:
 python -m unittest -v
 ```
 
-58 tests cover search, fusion, re-ranking, document loading, Arabic normalization, the metrics, the benchmark command and error handling. They use fake models and a mocked API, so no download or key is needed. GitHub Actions runs them on every push.
+62 tests cover search, fusion, re-ranking, refusing, document loading, Arabic normalization, the metrics, the benchmark command and error handling. They use fake models and a mocked API, so no download or key is needed. GitHub Actions runs them on every push.
 
 ## Project structure
 
@@ -219,6 +223,8 @@ utils.py              # small helpers
 test_rag.py           # unit tests
 test_hybrid.py        # tests for semantic, hybrid search and re-ranking
 test_benchmark.py     # tests for the benchmark
+test_refusal.py       # tests for refusing to answer
+run_refusal.py        # measures refusing on dev and held-out questions
 eval_set.json         # easy evaluation set
 eval_hard.json        # paraphrased questions that expose weaknesses
 eval_paraphrase.json  # rephrased and Arabic-to-English questions
@@ -246,7 +252,7 @@ TOP_K = 3
 - No English stemming, so "hallucination" and "hallucinations" are different terms.
 - PDF support was tested on a small generated PDF. Scanned PDFs need OCR, which is not included.
 - The index is rebuilt on every run. Fine for small folders; for large ones, save it to disk.
-- There is no confidence threshold, so an unrelated question can still get an answer with sources. With keyword search this happens when one common word matches: "ما أفضل سيارة للشراء؟" returns passages about retrieval. Semantic search always returns results.
+- Only `--retriever rerank` can refuse to answer, and it misses about half of the unanswerable questions. With other retrievers an unrelated question can still get an answer with sources.
 - Arabic normalization is light: `ة` and `ه` are not unified, a stacked prefix as in `وبالاسترجاع` is not removed, and `والدين` (parents) is cut to `دين`.
 - The benchmark measures retrieval only, not the quality of the generated answer.
 - Ideas: a small web interface, and measuring answer quality (not only retrieval) with an LLM judge.

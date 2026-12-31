@@ -4,6 +4,8 @@ Run `python benchmark.py run --retrievers bm25 semantic hybrid mix-abstain reran
 
 - `docs/`: 24 short documents in English and Arabic on separate topics. The 16 new ones were drafted with AI help for this benchmark.
 - `dev.json`: 30 questions for development and tuning, drafted with AI help by the same assistant that helps design the retrievers, so treat its results as optimistic.
+- `unanswerable_dev.json`: 10 questions with no answer in the documents, used to study refusing.
+- `refusal_test.json`: 20 held-out questions (10 answerable, 10 not) written by the project author, run once by `run_refusal.py`.
 - `test.json`: held-out questions written by the project author. An AI assistant suggested topics and source sentences and reviewed the questions for overlap and clarity; the wording is the author's (one typo fixed). They are run once, after all design choices are final. No setting may be changed because of their results.
 
 Known limits of `test.json`: it covers 17 of the 24 documents, and `ar_networks.txt` has 4 of the 30 questions.

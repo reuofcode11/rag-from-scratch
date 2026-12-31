@@ -1,0 +1,52 @@
+[
+  {
+    "question": "كم يبلغ طول مفتاح خوارزمية AES بالبت؟",
+    "language": "ar",
+    "kind": "near"
+  },
+  {
+    "question": "ما الحد الأدنى لنسبة التباين بين النص والخلفية في معيار WCAG؟",
+    "language": "ar",
+    "kind": "near"
+  },
+  {
+    "question": "في أي سنة نُشر بروتوكول TCP لأول مرة، ومن صممه؟",
+    "language": "ar",
+    "kind": "near"
+  },
+  {
+    "question": "ما مسؤوليات السكرم ماستر في الفريق الرشيق؟",
+    "language": "ar",
+    "kind": "near"
+  },
+  {
+    "question": "ما هي عاصمة أستراليا؟",
+    "language": "ar",
+    "kind": "far"
+  },
+  {
+    "question": "What is the usual default value of the k1 parameter in BM25?",
+    "language": "en",
+    "kind": "near"
+  },
+  {
+    "question": "What does the M parameter control when building an HNSW graph?",
+    "language": "en",
+    "kind": "near"
+  },
+  {
+    "question": "Who created Git, and in what year was it first released?",
+    "language": "en",
+    "kind": "near"
+  },
+  {
+    "question": "How many attention heads did the original Transformer model use?",
+    "language": "en",
+    "kind": "near"
+  },
+  {
+    "question": "How many players from one volleyball team are on the court at a time?",
+    "language": "en",
+    "kind": "far"
+  }
+]

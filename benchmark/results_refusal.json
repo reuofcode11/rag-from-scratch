@@ -1,0 +1,122 @@
+[
+  {
+    "question": "ماذا يفعل البحث الخطي؟",
+    "answerable": true,
+    "score": -0.239,
+    "refused": false
+  },
+  {
+    "question": "ما الخطوات الأربع في التوليد المعزز بالاسترجاع؟",
+    "answerable": true,
+    "score": 2.107,
+    "refused": false
+  },
+  {
+    "question": "مين يقرر إذا استخدام الفهرس أوفر من قراءة الجدول كامل؟",
+    "answerable": true,
+    "score": 0.194,
+    "refused": false
+  },
+  {
+    "question": "وش العلامة اللي تبين إن النموذج بدأ يحفظ بدل ما يتعلم؟",
+    "answerable": true,
+    "score": -1.526,
+    "refused": false
+  },
+  {
+    "question": "هل التغطية العالية تعني إن اختباراتي كويسة؟",
+    "answerable": true,
+    "score": 0.339,
+    "refused": false
+  },
+  {
+    "question": "What is each token converted into?",
+    "answerable": true,
+    "score": -0.08,
+    "refused": false
+  },
+  {
+    "question": "How can I make saved results run out by themselves after a while?",
+    "answerable": true,
+    "score": -2.318,
+    "refused": true
+  },
+  {
+    "question": "How many points does a question earn if the right document comes third?",
+    "answerable": true,
+    "score": -0.64,
+    "refused": false
+  },
+  {
+    "question": "Who looks after the operating system in infrastructure as a service?",
+    "answerable": true,
+    "score": -1.6,
+    "refused": false
+  },
+  {
+    "question": "What is the hard part when both sides use the same key?",
+    "answerable": true,
+    "score": -0.305,
+    "refused": false
+  },
+  {
+    "question": "كم طبقة في نموذج OSI؟",
+    "answerable": false,
+    "score": 0.287,
+    "refused": false
+  },
+  {
+    "question": "ما التعقيد الزمني لخوارزمية الفرز الفقاعي؟",
+    "answerable": false,
+    "score": -0.339,
+    "refused": false
+  },
+  {
+    "question": "كيف تعمل جدولة Round Robin في نظام التشغيل؟",
+    "answerable": false,
+    "score": 0.215,
+    "refused": false
+  },
+  {
+    "question": "كم سعر تخزين غيغابايت واحد شهرياً في Amazon S3؟",
+    "answerable": false,
+    "score": -2.6,
+    "refused": true
+  },
+  {
+    "question": "من كتب رواية البؤساء؟",
+    "answerable": false,
+    "score": -3.37,
+    "refused": true
+  },
+  {
+    "question": "What does HTTP status code 503 mean?",
+    "answerable": false,
+    "score": -0.459,
+    "refused": false
+  },
+  {
+    "question": "Which Git command undoes the last commit?",
+    "answerable": false,
+    "score": -1.484,
+    "refused": false
+  },
+  {
+    "question": "What dropout rate is recommended for hidden layers?",
+    "answerable": false,
+    "score": -2.871,
+    "refused": true
+  },
+  {
+    "question": "What is the maximum fine under the GDPR?",
+    "answerable": false,
+    "score": -3.079,
+    "refused": true
+  },
+  {
+    "question": "What is the boiling point of water at sea level?",
+    "answerable": false,
+    "score": -3.54,
+    "refused": true
+  }
+]
