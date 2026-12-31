@@ -81,8 +81,10 @@ class SourcesTest(unittest.TestCase):
     def test_answer_without_citations_lists_no_sources(self):
         self.assertEqual(self.ask("I don't know."), [])
 
-    def test_extractive_answer_keeps_all_sources(self):
-        self.assertEqual(len(self.ask(None)), 2)
+    def test_extractive_answer_lists_only_passages_it_used(self):
+        with mock.patch("askfiles.llm.call_llm", return_value=None):
+            result = answer_question("beta", Index(HITS))
+        self.assertEqual([source["number"] for source in result["sources"]], [2])
 
     def test_not_found_reply_follows_the_question_language(self):
         self.assertIn("لم أجد", answer_question("وش هذا؟", Index([]))["answer"])

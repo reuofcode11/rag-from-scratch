@@ -120,6 +120,17 @@ def cited_numbers(answer):
     return numbers
 
 
+def sources_in_answer(answer, hits):
+    """The numbers of the passages that contain a line of an extractive answer."""
+    lines = [" ".join(line.rstrip("…").split()) for line in answer.split("\n")]
+    used = set()
+    for number, (chunk, _) in enumerate(hits, start=1):
+        text = " ".join(chunk.text.split())
+        if any(line and line in text for line in lines):
+            used.add(number)
+    return used
+
+
 def answer_question(question, index, k=TOP_K):
     """Run retrieval + generation. Returns a dict with the answer, the mode and the sources."""
     hits = index.search(question, k)
@@ -135,8 +146,8 @@ def answer_question(question, index, k=TOP_K):
         {"number": number, "source": c.source, "page": c.page, "chunk": c.position, "score": round(s, 2)}
         for number, (c, s) in enumerate(hits, start=1)
     ]
-    if llm_answer:
-        # List only what the model used: "I don't know" must not come with sources.
-        cited = cited_numbers(llm_answer)
-        sources = [source for source in sources if source["number"] in cited]
+    # List only what the answer used: "I don't know" must not come with sources,
+    # and neither must a passage that gave no sentence to an extractive answer.
+    used = cited_numbers(llm_answer) if llm_answer else sources_in_answer(answer, hits)
+    sources = [source for source in sources if source["number"] in used]
     return {"answer": answer, "mode": mode, "sources": sources}
