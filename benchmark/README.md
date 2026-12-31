@@ -6,7 +6,7 @@ Run `python benchmark.py run --retrievers bm25 semantic hybrid mix-abstain reran
 - `dev.json`: 30 questions for development and tuning, written by the project author. Methods were chosen on them, so treat its results as optimistic.
 - `unanswerable_dev.json`: 10 questions with no answer in the documents, used to study refusing.
 - `refusal_test.json`: 20 held-out questions (10 answerable, 10 not) written by the project author, run once by `run_refusal.py`.
-- `test.json`: held-out questions written by the project author. An AI assistant suggested topics and source sentences and reviewed the questions for overlap and clarity; the wording is the author's (one typo fixed). They are run once, after all design choices are final. No setting may be changed because of their results.
+- `test.json`: held-out questions written by the project author (topics and source sentences suggested by an AI assistant). They are run once, after all design choices are final. No setting may be changed because of their results.
 
 Known limits of `test.json`: it covers 17 of the 24 documents, and `ar_networks.txt` has 4 of the 30 questions.
 
