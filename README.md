@@ -211,7 +211,7 @@ What this shows:
 python -m unittest -v
 ```
 
-76 tests cover search, fusion, re-ranking, refusing, document loading, Arabic normalization, the metrics, the benchmark command and error handling. They use fake models and a mocked API, so no download or key is needed. GitHub Actions runs them on every push.
+81 tests cover search, fusion, re-ranking, refusing, document loading, Arabic normalization, the metrics, the benchmark command and error handling. They use fake models and a mocked API, so no download or key is needed. GitHub Actions runs them on every push.
 
 ## Project structure
 
@@ -263,7 +263,7 @@ TOP_K = 3
 - PDF support was tested on a small generated PDF. Scanned PDFs need OCR, which is not included.
 - The index is rebuilt on every run. Fine for small folders; for large ones, save it to disk.
 - Only `--retriever rerank` can refuse to answer, and it misses about half of the unanswerable questions. With other retrievers an unrelated question can still get an answer with sources.
-- Arabic normalization is light: `ة` and `ه` are not unified, a stacked prefix as in `وبالاسترجاع` is not removed, and `والدين` (parents) is cut to `دين`.
+- Arabic normalization is light: `ة` and `ه` are not unified, a stacked prefix as in `وبالاسترجاع` is not removed, and `والدين` (parents) is cut to `دين`. Plurals are not matched: `سياسات` and `سياسة` are different words.
 - The benchmark measures retrieval only, not the quality of the generated answer.
 - Ideas: a small web interface, and measuring answer quality (not only retrieval) with an LLM judge.
 

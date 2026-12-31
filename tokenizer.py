@@ -1,6 +1,7 @@
 """Turn text into search tokens, with light Arabic normalization."""
 
 import re
+import unicodedata
 
 STOPWORDS = {
     # English
@@ -17,6 +18,8 @@ STOPWORDS = {
 ARABIC_LETTERS = re.compile(r"[؀-ۿ]")
 ARABIC_MARKS = re.compile(r"[ً-ْـ]")  # diacritics and tatweel
 ARABIC_PREFIXES = ("وال", "بال", "كال", "فال", "ال", "لل")
+# Arabic-Indic and Persian digits become 0-9, so that '٣٠' matches '30'.
+DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 
 
 def normalize_arabic(word):
@@ -35,6 +38,8 @@ def normalize_arabic(word):
 def tokenize(text):
     """Lowercase, split into words (Unicode-aware), normalize Arabic and drop stopwords."""
     tokens = []
+    # NFKC turns the joined letter forms that some PDFs produce back into plain letters.
+    text = unicodedata.normalize("NFKC", text).translate(DIGITS)
     # Diacritics must be removed BEFORE splitting, or they cut a word into pieces.
     for word in re.findall(r"\w+", ARABIC_MARKS.sub("", text.lower())):
         if word in STOPWORDS:

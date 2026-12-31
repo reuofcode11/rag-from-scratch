@@ -66,6 +66,10 @@ def call_llm(prompt):
         return None
 
 
+# The bullet, number or heading mark at the start of a line.
+LINE_MARKER = re.compile(r"^(#+|[-*•]|\d+[.)])\s+")
+
+
 def extractive_answer(question, hits, n=2):
     """No-LLM fallback: return the sentences that share the most words with the question."""
     query_terms = set(tokenize(question))
@@ -74,7 +78,7 @@ def extractive_answer(question, hits, n=2):
         for sentence in re.split(r"(?<=[.!?؟])\s+|\n+", chunk.text):
             overlap = len(query_terms & set(tokenize(sentence)))
             if overlap:
-                candidates.append((overlap, sentence.strip().lstrip("# ")))
+                candidates.append((overlap, LINE_MARKER.sub("", sentence.strip())))
     # Neighbouring chunks overlap, so a sentence can come back twice or cut off.
     unique = []
     for overlap, sentence in candidates:

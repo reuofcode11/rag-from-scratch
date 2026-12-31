@@ -6,9 +6,10 @@ from pathlib import Path
 from unittest import mock
 
 import benchmark
-from llm import answer_question
-from loader import Chunk, load_documents, read_text_file
+from llm import answer_question, extractive_answer
+from loader import Chunk, chunk_text, load_documents, read_text_file
 from rag import print_answer
+from tokenizer import tokenize
 
 ARABIC = "سياسة الإجازة المرضية 30 يوم"
 
@@ -117,6 +118,28 @@ class OutputSafetyTest(unittest.TestCase):
                 with self.subTest(output=output), self.assertRaises(SystemExit):
                     benchmark.main(["run", "--output", str(output)])
         self.assertEqual(questions.read_bytes(), saved)
+
+
+class ArabicMatchingTest(unittest.TestCase):
+    def test_arabic_digits_match_western_digits(self):
+        self.assertEqual(tokenize("٣٠ يوم ۳۰"), tokenize("30 يوم 30"))
+
+    def test_joined_letter_forms_from_pdfs_match(self):
+        self.assertEqual(tokenize("ﺳﻴﺎﺳﺔ"), tokenize("سياسة"))
+
+
+class ListTest(unittest.TestCase):
+    TEXT = "# Leave\n- Annual leave is 30 days.\n- Sick leave needs a report\nAsk your manager."
+
+    def test_list_items_stay_on_their_own_lines(self):
+        self.assertEqual(chunk_text(self.TEXT), [self.TEXT])
+
+    def test_paragraph_lines_are_still_joined(self):
+        self.assertEqual(chunk_text("one two\nthree"), ["one two three"])
+
+    def test_answer_is_the_matching_item_not_the_whole_list(self):
+        hits = [(Chunk("a.md", 0, chunk_text(self.TEXT)[0]), 1.0)]
+        self.assertEqual(extractive_answer("sick report?", hits, n=1), "Sick leave needs a report")
 
 
 if __name__ == "__main__":

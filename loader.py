@@ -1,5 +1,6 @@
 """Load documents (.txt, .md, .pdf) and split them into chunks."""
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -101,18 +102,44 @@ def load_documents(folder):
     return docs
 
 
+LIST_LINE = re.compile(r"\s*([-*•]|\d+[.)])\s")
+
+
+def split_words(text):
+    """Split into words, keeping the line breaks around list items.
+
+    The break is stored in front of the word that starts the line, so it does not
+    count as a word and ordinary paragraphs are unchanged.
+    """
+    words, after_item = [], False
+    for line in text.splitlines():
+        found = line.split()
+        if not found:
+            continue
+        is_item = bool(LIST_LINE.match(line))
+        if words and (is_item or after_item):
+            found[0] = "\n" + found[0]
+        words += found
+        after_item = is_item
+    return words
+
+
+def join_words(words):
+    return " ".join(words).replace(" \n", "\n").lstrip("\n")
+
+
 def chunk_text(text, size=CHUNK_WORDS, overlap=CHUNK_OVERLAP):
     """Split text into chunks of `size` words; neighbours share `overlap` words."""
     if overlap >= size:
         raise ValueError("overlap must be smaller than size")
-    words = text.split()
+    words = split_words(text)
     if not words:
         return []
     if len(words) <= size:
-        return [" ".join(words)]
+        return [join_words(words)]
     chunks, step = [], size - overlap
     for start in range(0, len(words), step):
-        chunks.append(" ".join(words[start:start + size]))
+        chunks.append(join_words(words[start:start + size]))
         if start + size >= len(words):
             break
     return chunks
