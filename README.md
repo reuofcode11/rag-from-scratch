@@ -142,7 +142,7 @@ To use another provider, change only `call_llm()` in `askfiles/llm.py`.
 
 It is not the default, for three reasons:
 
-- **Speed:** a median of about 3.3 seconds per question on a 2-core machine, against about 16 ms for the search before it.
+- **Speed:** a median of 3.3 to 3.6 seconds per question on a 2-core machine, against about 16 ms for the search before it.
 - **Size:** the model is a download of more than 1 GB.
 - **Licence:** `jina-reranker-v2-base-multilingual` is CC-BY-NC-4.0, so it may not be used commercially.
 
@@ -256,7 +256,7 @@ TOP_K = 3
 ## Known limitations
 
 - The benchmark is small (24 short documents, 30 questions per set), so it says little about large real collections.
-- The development questions were drafted with AI help, and several methods were tried on them, so part of the gain may be luck.
+- The development questions were written by the project author, but several methods were tried on them, so part of the gain may be luck.
 - The embedding model reads at most 128 tokens, so the end of some long Arabic chunks is not seen.
 - No English stemming, so "hallucination" and "hallucinations" are different terms.
 - PDF support was tested on a small generated PDF. Scanned PDFs need OCR, which is not included.

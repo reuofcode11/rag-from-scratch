@@ -48,7 +48,7 @@ here tests rare names or codes, so that benefit is not measured.
 ## Limits
 
 Eight methods were tried on 30 questions, so part of the gain may be luck. The
-development questions were drafted with AI help. Only the held-out test, run once,
+development questions were written by the project author. Only the held-out test, run once,
 can show whether the improvement holds.
 
 # Stage 4 experiment log: re-ranking
