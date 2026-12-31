@@ -117,10 +117,11 @@ def split_words(text):
         if not found:
             continue
         is_item = bool(LIST_LINE.match(line))
-        if words and (is_item or after_item):
+        continues = after_item and not is_item and line[0].isspace()  # an indented line belongs to its item
+        if words and (is_item or after_item) and not continues:
             found[0] = "\n" + found[0]
         words += found
-        after_item = is_item
+        after_item = is_item or continues
     return words
 
 

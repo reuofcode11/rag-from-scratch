@@ -134,6 +134,10 @@ class ListTest(unittest.TestCase):
     def test_list_items_stay_on_their_own_lines(self):
         self.assertEqual(chunk_text(self.TEXT), [self.TEXT])
 
+    def test_indented_line_stays_with_its_item(self):
+        text = "- Sick leave needs\n  a medical report\n- Annual leave is 30 days."
+        self.assertEqual(chunk_text(text), [text.replace("\n  ", " ")])
+
     def test_paragraph_lines_are_still_joined(self):
         self.assertEqual(chunk_text("one two\nthree"), ["one two three"])
 

@@ -102,7 +102,8 @@ python rag.py --retriever rerank compare --eval-file eval_paraphrase.json
 $ python rag.py ask "What does RAG stand for?"
 
 Answer (extractive mode):
-Retrieval-Augmented Generation (RAG) is a technique that gives a language model access to external knowledge at answer time. RAG stands for Retrieval-Augmented Generation.
+Retrieval-Augmented Generation (RAG) is a technique that gives a language model access to external knowledge at answer time.
+RAG stands for Retrieval-Augmented Generation.
 
 Sources:
   [1] rag_intro.txt (chunk 0, score 2.2)
@@ -116,7 +117,8 @@ With a PDF, citations include the page:
 $ python rag.py ask "What does HNSW stand for?"
 
 Answer (extractive mode):
-Approximate methods such as HNSW graphs trade a small loss in accuracy for a large gain in speed. HNSW stands for Hierarchical Navigable Small World.
+Approximate methods such as HNSW graphs trade a small loss in accuracy for a large gain in speed.
+HNSW stands for Hierarchical Navigable Small World.
 
 Sources:
   [1] vector_databases.pdf, page 2 (chunk 1, score 4.11)
@@ -211,7 +213,7 @@ What this shows:
 python -m unittest -v
 ```
 
-81 tests cover search, fusion, re-ranking, refusing, document loading, Arabic normalization, the metrics, the benchmark command and error handling. They use fake models and a mocked API, so no download or key is needed. GitHub Actions runs them on every push.
+82 tests cover search, fusion, re-ranking, refusing, document loading, Arabic normalization, the metrics, the benchmark command and error handling. They use fake models and a mocked API, so no download or key is needed. GitHub Actions runs them on every push.
 
 ## Project structure
 
