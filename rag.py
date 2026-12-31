@@ -48,9 +48,9 @@ def print_answer(result):
     print(f"\nAnswer ({result['mode']} mode):\n{result['answer']}")
     if result["sources"]:
         print("\nSources:")
-        for i, s in enumerate(result["sources"], start=1):
+        for s in result["sources"]:
             page = f", page {s['page']}" if s["page"] else ""
-            print(f"  [{i}] {s['source']}{page} (chunk {s['chunk']}, score {s['score']})")
+            print(f"  [{s['number']}] {s['source']}{page} (chunk {s['chunk']}, score {s['score']})")
 
 
 def build_retrievers(keyword_index, names):

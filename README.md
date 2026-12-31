@@ -19,6 +19,15 @@ Held-out test: 30 questions written by the project author, run once on 30 Decemb
 | `mix-abstain` | 77% | 97% | 0.86 | 0.75 | 18 ms |
 | `rerank` (optional) | 93% | 93% | 0.94 | 0.94 | 3.6 s |
 
+Where the right passage came first, split by whether the question and the passage share a language:
+
+| | BM25 | `rerank` |
+|---|---|---|
+| Same language (16 questions) | 14 | 15 |
+| Different language (14 questions) | 0 | 13 |
+
+Most of the gap between 47% and 93% is cross-language questions, which keyword search cannot match.
+
 - **Plain rank fusion was worse than semantic search alone** on both sets, because of questions and passages in different languages (RRF Recall@3 on the test: 0% Arabic-to-English, 29% English-to-Arabic).
 - **`mix-abstain` kept a small lead over semantic search:** MRR@5 0.86 against 0.82, with the same Recall@3. The gap was larger on the development set, where the method was chosen.
 - **`rerank` put the right passage first most often** (28 of 30), but its Recall@3 was one question lower than `mix-abstain`.
@@ -202,7 +211,7 @@ What this shows:
 python -m unittest -v
 ```
 
-62 tests cover search, fusion, re-ranking, refusing, document loading, Arabic normalization, the metrics, the benchmark command and error handling. They use fake models and a mocked API, so no download or key is needed. GitHub Actions runs them on every push.
+68 tests cover search, fusion, re-ranking, refusing, document loading, Arabic normalization, the metrics, the benchmark command and error handling. They use fake models and a mocked API, so no download or key is needed. GitHub Actions runs them on every push.
 
 ## Project structure
 
@@ -224,6 +233,7 @@ test_rag.py           # unit tests
 test_hybrid.py        # tests for semantic, hybrid search and re-ranking
 test_benchmark.py     # tests for the benchmark
 test_refusal.py       # tests for refusing to answer
+test_answers.py       # tests for encodings, sources and saved results
 run_refusal.py        # measures refusing on dev and held-out questions
 eval_set.json         # easy evaluation set
 eval_hard.json        # paraphrased questions that expose weaknesses

@@ -42,6 +42,22 @@ def read_pdf(path):
         return []
 
 
+def read_text_file(path, name):
+    """Decode a text file without silently dropping characters."""
+    data = path.read_bytes()
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16", errors="replace")
+    text = data.decode("utf-8-sig", errors="replace")
+    bad = text.count("\ufffd")
+    if not bad:
+        return text
+    if bad > len(text) / 100:  # not UTF-8 at all: the usual older Arabic Windows encoding
+        warn(f"{name} is not UTF-8; reading it as Windows-1256. Check the result.")
+        return data.decode("cp1256", errors="replace")
+    warn(f"{name} has {bad} unreadable characters.")
+    return text
+
+
 def load_documents(folder):
     """Return {file_name: [(page_or_None, text), ...]} for every supported, readable file."""
     folder = Path(folder)
@@ -55,7 +71,7 @@ def load_documents(folder):
             pages = read_pdf(path)
         else:
             try:
-                pages = [(None, path.read_text(encoding="utf-8", errors="ignore"))]
+                pages = [(None, read_text_file(path, name))]
             except OSError as error:
                 warn(f"skipping {name}: cannot read file ({error}).")
                 continue

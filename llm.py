@@ -86,18 +86,36 @@ def extractive_answer(question, hits, n=2):
     return " ".join(best) or hits[0][0].text[:300]
 
 
+def not_found_message(question):
+    """Reply in Arabic to an Arabic question."""
+    if re.search(r"[\u0600-\u06ff]", question):
+        return "لم أجد ما يجيب عن سؤالك في ملفاتك."
+    return "I couldn't find anything relevant in your documents."
+
+
+def cited_numbers(answer):
+    """The passage numbers an answer cites, such as [1] or [1, 3]."""
+    groups = re.findall(r"\[([\d\s,،]+)\]", answer)
+    return {int(n) for group in groups for n in re.findall(r"\d+", group)}
+
+
 def answer_question(question, index, k=TOP_K):
     """Run retrieval + generation. Returns a dict with the answer, the mode and the sources."""
     hits = index.search(question, k)
     # Only some indexes (the re-ranker) can judge whether their hits are good enough.
     has_evidence = getattr(index, "has_evidence", None)
     if not hits or (has_evidence is not None and not has_evidence(hits)):
-        return {"answer": "I couldn't find anything relevant in your documents.", "mode": "none", "sources": []}
+        return {"answer": not_found_message(question), "mode": "none", "sources": []}
 
     llm_answer = call_llm(build_prompt(question, hits))
     mode = "llm" if llm_answer else "extractive"
     answer = llm_answer or extractive_answer(question, hits)
     sources = [
-        {"source": c.source, "page": c.page, "chunk": c.position, "score": round(s, 2)} for c, s in hits
+        {"number": number, "source": c.source, "page": c.page, "chunk": c.position, "score": round(s, 2)}
+        for number, (c, s) in enumerate(hits, start=1)
     ]
+    if llm_answer:
+        # List only what the model used: "I don't know" must not come with sources.
+        cited = cited_numbers(llm_answer)
+        sources = [source for source in sources if source["number"] in cited]
     return {"answer": answer, "mode": mode, "sources": sources}

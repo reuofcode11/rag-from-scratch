@@ -106,6 +106,10 @@ def main(argv=None):
               f"questions, {len(keyword_index.chunks)} chunks")
         return 0
 
+    output = BENCHMARK / f"results_{args.split}.json"
+    if args.split == "test" and output.exists():
+        raise SystemExit(f"{output.name} already exists: the held-out test is run once.")
+
     items = load_split(args.split)
     if not items:
         raise SystemExit(f"The {args.split} set is empty.")
@@ -117,7 +121,6 @@ def main(argv=None):
         for group, m in results[name]["groups"].items():
             print(f"  {group:<11} {m['questions']:>3} {m['recall@1']:>5.0%} {m['recall@3']:>5.0%} "
                   f"{m['recall@5']:>5.0%} {m['mrr@5']:>5.2f} {m['ndcg@5']:>5.2f}")
-    output = BENCHMARK / f"results_{args.split}.json"
     output.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     print(f"\nSaved to {output.relative_to(BENCHMARK.parent)}")
     return 0
